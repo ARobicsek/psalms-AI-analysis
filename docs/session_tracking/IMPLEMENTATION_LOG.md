@@ -9,6 +9,18 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 416 (2026-11-12): Ps 87 run and supervised; the S415 fixes pass their first live run; Rashi's pin accepts Sefaria's renames ($5.95)
+
+**The ask.** The author: "please run ps 87 and keep an eye on it"; then "make the fix you suggested then do wrap up". Record: `archive/psalm_87_S416_run/README.md` (log `run.log` there, local only).
+
+**Run.** `python scripts/run_enhanced_pipeline.py 87`, all defaults, exit 0, **$5.95** (7 verses; the cheapest full Argon-era run): cleaner pre-flight $0.098 (Sonnet alone, one pass), macro $0.18, echoes $0.90 (30 entries; Joyce's *The Dead* dropped as used in Ps 62; ~30 min with OpenAI flex 429s absorbed by the S397 retry/fallback), micro + bundle $1.26 (reception 13 of 48 passages; bundle 204,566 chars), SD $1.52, Argon writer $0.66 (essay $0.35, edit $0.10, verses $0.21; verse-call cache HIT, 124K read), citation check $0.06 (8 candidates, 0 kept), repeat check 0.3¢ (16 works, 0 repeats), fact check $0.53, revision $0.30, copy editor $0.44 (10 changes, no citation mismatches). Essay 2,826 → **2,618 words** after the edit turn (16% → 3% long), three sections arguing one point (no one walks to Zion; belonging is a birth God registers). Fact check 150 claims, **17 contradicted (11.3/100)**, 11 unverifiable: commentators (Ibn Ezra's v. 6 "there", Radak's second explanation, a Balaam quotation only in Radak's English rendering, Tanchuma Buber vs standard), absolutes (Tyre among "enemies", אזכיר vs 77:12 ketiv, Ps 48 "neighbouring"), two grammar slips in the notes, echo details (Virgil's "chains", Leah Goldberg's birthplace, paper sons). Revision 17/17 in 15 paragraphs; block-quote guard on P31, P41 (prose kept). Guide copied to `Documents/Psalm study guide/Psalm 87.docx` (+ PDF, 15 pp).
+
+**S415 checks (passed).** The copy editor stripped 0 quote pairs (no log line; 372 straight quotes before and after it); no glossed-word list in this guide. The one U+2011 (the essay's quotation of 86:9, אֲדֹ‑נָי) lifts as ONE Hebrew paragraph with its end mark.
+
+**Fixed: Rashi's pin.** The fallback WARNING fired again: Sefaria now serves "Sefaria Vocalized Edition", undoing S413's re-pin to "Vocalized Edition" (itself from "Sefaria vocalized edition"). Sefaria matches version titles exactly, case included, and accepts several `hebrew|…` versions in one request, returning those that exist (tested live). `commentary_librarian.PINNED_VERSIONS["Rashi"]` is now "Sefaria Vocalized Edition" and the new `HEBREW_TITLE_ALIASES["Rashi"]` carries the two old names; `_fetch_chapter_raw` sends them in the same request and the pinned title wins when several come back. A version absent under every name still falls back loudly. Live: Pss 87 and 29 fetch with no warning, one request, text byte-identical to the cache (Ps 29's under the pre-S413 title). **597 tests pass** (+3 in `tests/test_commentary_librarian_fetch.py`).
+
+---
+
 ## Session 415 (2026-11-12): Ps 86 DOCX fixes: the split divine name broke lifted quotations; missing Hebrew end marks; the copy editor's quote stripper deleted real quotes ($0)
 
 **The ask.** The author, on the Ps 86 guide: "the dash in the hebrew adonai is causing weird line breaks in quotations. and some quoted hebrew sentences don't have a period." Record: `archive/S415_ps86_docx_fixes/README.md`.

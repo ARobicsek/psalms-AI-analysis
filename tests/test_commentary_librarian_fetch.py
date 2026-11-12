@@ -134,3 +134,30 @@ def test_rashi_english_is_pinned_not_merged(lib):
 
 def test_every_commentator_has_a_pinned_version():
     assert set(cl.PINNED_VERSIONS) == set(cl.COMMENTATORS)
+
+
+def test_a_renamed_hebrew_version_is_found_in_the_same_request_without_a_warning(lib, caplog):
+    # S416: Sefaria renamed Rashi's Hebrew twice (S413, S416); each rename tripped the fallback.
+    lib.session = FakeSession([chapter([["r"]], en=[["Rosenberg"]], he_title="Vocalized Edition")])
+    with caplog.at_level(logging.WARNING, logger=cl.logger.name):
+        assert lib.fetch_commentary(87, 1, "Rashi").hebrew == "r"
+    assert len(lib.session.calls) == 1
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    hebrew = [v for k, v in lib.session.calls[0][1] if v.startswith("hebrew|")]
+    assert hebrew == ["hebrew|Sefaria Vocalized Edition", "hebrew|Vocalized Edition",
+                      "hebrew|Sefaria vocalized edition"]
+
+
+def test_the_pinned_title_wins_over_an_alias(lib):
+    both = Resp(200, {"versions": [
+        {"language": "he", "versionTitle": "Vocalized Edition", "text": [["alias"]]},
+        {"language": "he", "versionTitle": "Sefaria Vocalized Edition", "text": [["pinned"]]},
+        {"language": "en", "versionTitle": "Pinned EN", "text": [["e"]]}], "warnings": []})
+    lib.session = FakeSession([both])
+    assert lib.fetch_commentary(87, 1, "Rashi").hebrew == "pinned"
+
+
+def test_aliases_belong_to_pinned_commentators_and_are_not_their_pins():
+    for name, aliases in cl.HEBREW_TITLE_ALIASES.items():
+        assert name in cl.PINNED_VERSIONS
+        assert cl.PINNED_VERSIONS[name][0] not in aliases

@@ -179,9 +179,9 @@ COMMENTATORS = {
 # versions and, comment by comment, the first in Sefaria's order that has it: verified identical
 # to the old output on every verse of Pss 1, 23, 27, 76 and 77 (660 verse-commentator pairs).
 PINNED_VERSIONS: Dict[str, Tuple[str, Optional[str]]] = {
-    # S413: Sefaria renamed "Sefaria vocalized edition" (the fallback fired on Pss 83-86); the text is
-    # byte-identical (Pss 29, 76 cached under the old title vs the new one).
-    "Rashi": ("Vocalized Edition",
+    # S413: Sefaria renamed "Sefaria vocalized edition" -> "Vocalized Edition" (text byte-identical);
+    # S416: renamed again, -> "Sefaria Vocalized Edition". The old names are in HEBREW_TITLE_ALIASES.
+    "Rashi": ("Sefaria Vocalized Edition",
               "The Judaica Press complete Tanach with Rashi, translated by A. J. Rosenberg"),
     "Ibn Ezra": ("Ibn Ezra on Psalms -- Daat", None),
     "Radak": ("Derekh Mesilah, Furth 1843", None),
@@ -193,6 +193,15 @@ PINNED_VERSIONS: Dict[str, Tuple[str, Optional[str]]] = {
     "Metzudat Zion": ("On Your Way", None),
     "Chomat Anakh": ("Chomat Anakh, Jerusalem 1965", None),
     "Malbim Beur Hamilot": ("On Your Way - new", None),
+}
+
+# Session 416: other names Sefaria has given the SAME pinned Hebrew text (it matches titles exactly,
+# case included). They go into the one request beside the pinned title, and the pinned title wins
+# when several come back, so a rename no longer trips the default fallback and its WARNING (Rashi
+# fell back on Pss 83-87 across two renames). Only a title proven to be the same text belongs
+# here; a different edition must still fall back loudly.
+HEBREW_TITLE_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "Rashi": ("Vocalized Edition", "Sefaria vocalized edition"),
 }
 
 
@@ -414,8 +423,10 @@ class CommentaryLibrarian:
                            he_title: str, en_title: Optional[str]) -> Optional[Dict]:
         endpoint = f"v3/texts/{index.replace(' ', '_')}.{psalm}"
         wanted = [('he', he_title)] + ([('en', en_title)] if en_title else [])
+        he_titles = (he_title,) + HEBREW_TITLE_ALIASES.get(commentator, ())
         try:
             params = [('version', f"{'hebrew' if l == 'he' else 'english'}|{t}") for l, t in wanted]
+            params[1:1] = [('version', f"hebrew|{t}") for t in he_titles[1:]]
             if not en_title:
                 params.append(('version', 'english|all'))
             data = self._make_request(endpoint, params=params)
@@ -424,11 +435,16 @@ class CommentaryLibrarian:
                 return {'pinned': [he_title, en_title], 'he': [], 'en': []}
             got = {}
             partial_en = []
+            def he_rank(v):
+                t = v.get('versionTitle')
+                return he_titles.index(t) if t in he_titles else len(he_titles)
             for v in data.get('versions', []):
                 if v.get('language') == 'en' and not en_title:
                     partial_en.append(v)
                 elif v.get('language') not in got:
                     got[v.get('language')] = v
+                elif v.get('language') == 'he' and he_rank(v) < he_rank(got['he']):
+                    got['he'] = v   # the pinned title before an alias
             for lang, title in wanted:
                 if lang not in got:   # the pinned title is gone: take Sefaria's default, loudly
                     logger.warning(f"[commentary] pinned {lang} version {title!r} of {index} is unavailable; "
