@@ -349,8 +349,22 @@ def run_enhanced_pipeline(
     copy_edit_mode: str = None,      # Session 388: None -> CopyEditor.DEFAULT_EDIT_MODE; "edits" = FIND/REPLACE only
     reception: bool = True,          # Session 391: the Sefaria reception section in the bundle (S394: ON by default)
     targum: bool = True,             # Session 391: a **Targum:** line per verse in the writer's psalm text (S394: ON)
+    special_instruction_file: str = None,  # Session 414: the author's instruction for this guide (forest writer)
 ):
     logger = get_logger("enhanced_pipeline_test")
+    # Session 414: an explicit file only. run_si_pipeline.py auto-detects
+    # data/special_instructions/special_instructions_Psalm_NNN.txt; here that would make an ordinary
+    # production run of Pss 8, 19, 21, 28, 30, 39, 43, 67 silently pick up an old instruction.
+    special_instruction = None
+    if special_instruction_file:
+        if writer_prompt != "forest":
+            raise ValueError("--special-instruction reaches only the forest writer; for the one-call V4 "
+                             "SI writer use scripts/run_si_pipeline.py")
+        special_instruction = Path(special_instruction_file).read_text(encoding="utf-8").strip()
+        if not special_instruction:
+            raise ValueError(f"the special instruction file is empty: {special_instruction_file}")
+        logger.info(f"Special instruction for the writer: {len(special_instruction):,} chars "
+                    f"from {special_instruction_file}")
     # Session 407: Gemini 4 Argon is the default writer. It runs only the forest writer, and it
     # makes more factual slips than Opus (Ps 81: 2.5-3x), so it should never ship unchecked.
     if master_editor_model.startswith("gemini-"):
@@ -859,7 +873,7 @@ def run_enhanced_pipeline(
         print(f"{'='*80}\n")
 
         master_editor = MasterEditor(main_model=master_editor_model, cost_tracker=cost_tracker,
-                                     writer_mode=writer_prompt)
+                                     writer_mode=writer_prompt, special_instruction=special_instruction)
         master_editor.include_targum = targum   # Session 391: synthesis discovery and the writer alike
         # Session 394: what the methods page reports about the Targum
         tracker.research.targum_verses = tracker.research.targum_english_verses = 0
@@ -1559,6 +1573,12 @@ if __name__ == "__main__":
     parser.add_argument("--liturgy", choices=["v2", "legacy"], default="v2",
                         help="Session 395: v2 (default) = the liturgy section from a complete per-verse "
                              "catalogue and one Opus 5.5 call; legacy = the phrase-by-phrase GPT-5.1 librarian")
+    parser.add_argument("--special-instruction", type=str, default=None,
+                        help="Session 414: path to the author's instruction for this guide (e.g. "
+                             "data/special_instructions/special_instructions_Psalm_039.txt). It is the last "
+                             "block of the forest writer's inputs, so both writer calls read it; every other "
+                             "stage is unchanged. Explicit only: nothing is auto-detected. To keep the "
+                             "production guide, pair it with --output-dir and PSALMS_OUTPUT_ROOT")
     args = parser.parse_args()
     if args.master_editor_model is None:
         args.master_editor_model = "claude-opus-5-5" if args.writer_prompt == "v4" else "gemini-4-argon"
@@ -1592,7 +1612,8 @@ if __name__ == "__main__":
     print(f"Copy Editor: {'SKIP' if args.skip_copy_editor else 'ON'}")
     print(f"Synthesis Discovery: {'SKIP' if args.skip_synthesis_discovery else 'ON'}")
     print(f"Beta Reader: {'ON' if args.beta_reader else 'OFF (default since S372)'}")
-    
+    print(f"Special Instruction: {args.special_instruction or 'none'}")
+
     # Session 367: the GPT default moved gpt-5.4 -> gpt-5.6-terra (same tier,
     # same price). The --gpt-5-4-* flags keep their names and now act as
     # "pin back to the pre-367 model" escape hatches.
@@ -1644,4 +1665,5 @@ if __name__ == "__main__":
         copy_edit_mode=args.copy_edit_mode,
         reception=args.reception,
         targum=args.targum,
+        special_instruction_file=args.special_instruction,
     )

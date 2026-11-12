@@ -851,11 +851,17 @@ class DocumentGenerator:
         # S413: emphasis glued INSIDE a word (an acrostic's bold first letters, `**X**YZ`) is part of
         # the word, and a bare `**` alone separates nothing: Ps 85's four-word acrostic line counted as
         # eight words, reached the 6-word threshold and was lifted, printing `X**YZ` for its last word.
-        heb_word = r'[\u05D0-\u05EA\u05F3\u05F4](?:[\u0590-\u05FF]|\*{1,2}(?=[\u0590-\u05FF]))*'
+        # S415: the non-breaking hyphen that splits a converted divine name (U+2011,
+        # divine_names_modifier.SPLIT) is INSIDE the word too. It matched neither a letter nor a
+        # separator, so Ps 86's quotations were lifted up to the first half of the name, and the
+        # rest was lifted again as a second block, the hyphen thrown to its far end.
+        heb_word = (r'[\u05D0-\u05EA\u05F3\u05F4](?:[\u0590-\u05FF]|\u2011(?=\*{0,2}[\u05D0-\u05EA])'
+                    r'|\*{1,2}(?=[\u0590-\u05FF]))*')
         sep_char = r'[\s:;,./?!()\[\]"\'\-–—\u2026\u05BE\u05C0\u05C3]'
         separator = rf'\*{{0,2}}(?:{sep_char}+\*{{0,2}})+'
         # Match 6+ consecutive Hebrew words
-        bare_hebrew = rf'(?<![\u05D0-\u05EA\u0590-\u05FF])({heb_word}(?:{separator}{heb_word}){{5,}})(?![\u05D0-\u05EA])'
+        bare_hebrew = (rf'(?<![\u05D0-\u05EA\u0590-\u05FF\u2011])({heb_word}(?:{separator}{heb_word}){{5,}})'
+                       rf'(?![\u05D0-\u05EA\u2011])')
 
         match = re.search(bare_hebrew, text)
         if not match:

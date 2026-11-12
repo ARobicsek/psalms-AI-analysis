@@ -41,7 +41,8 @@ _MARKS = re.compile(r"[֑-ׇ͏]")   # points, accents, maqaf, paseq, sof pasuq, 
 
 # A Hebrew word in the guide: letters with points and accents, perhaps bold letters inside
 # (**ו**), a geresh or apostrophe (ה׳). Maqaf, paseq and sof pasuq are separators.
-_WORD = r"\**[א-ת][א-ת֑-ֽֿׁׂׄ-ׇ׳״'*͏]*"
+# S415: and the non-breaking hyphen of a converted divine name (אֲדֹ‑נָי, U+2011) is inside the word.
+_WORD = r"\**[א-ת][א-ת֑-ֽֿׁׂׄ-ׇ׳״'*͏‑]*"
 _SEP = r"(?:[ \t]*[,;:.׃][ \t]+|[ \t]*־[ \t]*|[ \t]*׀[ \t]*|[ \t]+)"
 _SPAN = re.compile(rf"{_WORD}(?:{_SEP}{_WORD})*")
 _WORD_RE = re.compile(_WORD)
@@ -53,7 +54,7 @@ _DIVINE = re.compile(r"^([ובלכמשה]*)(?:ה['׳]|יקוק|ידוד)$")
 
 def norm(token: str) -> str:
     """Consonants only, divine names in their biblical spelling (both sides of the match)."""
-    t = _MARKS.sub("", token).replace("*", "")
+    t = _MARKS.sub("", token).replace("*", "").replace("‑", "")
     m = _DIVINE.match(t)
     if m:
         return m.group(1) + "יהוה"
@@ -115,7 +116,9 @@ def breaks_for(tokens: List[str], db_path: str = str(DB_PATH)) -> Optional[Dict[
 _QUOTE_THEN_TRANSLATION = re.compile(
     rf"(?P<heb>{_WORD}(?:{_SEP}{_WORD})*)(?P<sep>,?)(?P<sp>[ \t]+)(?P<open>[\"“])(?P<eng>[^\"“”\n]+?)"
     rf"(?P<close>[\"”])(?P<cite>[ \t]*\([^)\n]*\))?(?P<after>[.?!])?")
-_END_MARK = re.compile(r"([.?!])[*_]*$")
+# S415: a translation that ends inside a nested quotation (`…from 'House of Jacob.'"`, `'Do not
+# fear!'"`) still ends its sentence: Ps 86 printed three such Hebrew quotations with no end mark.
+_END_MARK = re.compile(r"([.?!])['’*_]*$")
 MIN_QUOTE_WORDS = 3
 
 

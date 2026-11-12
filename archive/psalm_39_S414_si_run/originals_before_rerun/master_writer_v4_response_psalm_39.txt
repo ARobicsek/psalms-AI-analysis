@@ -1,0 +1,180 @@
+### INTRODUCTION ESSAY
+
+The Torah forbids muzzling a working ox: לֹא תַחְסֹם שׁוֹר בְּדִישׁוֹ ("you shall not muzzle an ox while it threshes," Deut 25:4). Psalm 39 opens with a man doing exactly this to himself. The word he uses — מַחְסוֹם (`maḥ-SŌM`), "muzzle" — appears nowhere else in the Psalter, and its only cognate in Scripture is that animal-protection law. The image is deliberately degrading: whatever is pressing to escape this man's throat is so dangerous that he must restrain himself with hardware used on livestock. What follows is one of the most unsettling poems in the Hebrew Bible — a psalm about the impossibility of staying silent before God when you are made of vapor.
+
+The psalm moves in four phases. First, *failed silence* (vv. 2–4): the psalmist clamps down on speech in the presence of the wicked, but suppression generates internal combustion that forces the muzzle off. Second, *erupted meditation* (vv. 5–7): the speech that breaks through is not protest against enemies but a harrowing reckoning with human transience — life measured in handbreadths, humanity declared הֶבֶל ("vapor"). Third, *the pivot and petition* (vv. 8–12): hope is redirected exclusively to God, the source of affliction and the only viable rescuer, while divine discipline consumes like a moth what the psalmist treasures most. Fourth, *the final paradox* (vv. 13–14): three imperatives demand God's attention — *hear, give ear, do not be deaf* — and one imperative immediately demands God's withdrawal: הָשַׁע מִמֶּנִּי ("look away from me"). The psalm ends with the word וְאֵינֶנִּי ("and I am not"), without confidence formula, praise, or resolution.
+
+## Every Silence Breaks
+
+The opening section narrates a three-verse drama that the rest of the poem will replay at higher stakes. The psalmist resolves to guard his tongue — אֶשְׁמְרָה דְרָכַי מֵחֲטוֹא בִלְשׁוֹנִי ("I will watch my ways, from sinning with my tongue," v. 2) — and the doubled verb אֶשְׁמְרָה ("I will guard") forms a chiasm (a literary structure where elements mirror each other: guard-my-ways / from sinning with my tongue // guard-for-my-mouth / a muzzle). The motivation is specific: בְּעֹד רָשָׁע לְנֶגְדִּי ("while the wicked one is before me"). To speak pain in front of the godless would hand them ammunition — or, worse, let anguish degrade into blasphemy.
+
+What follows in verse 3 is extraordinary: three entirely different Hebrew roots for silence packed into a single line — נֶאֱלַמְתִּי ("I was struck mute," root אלם), דּוּמִיָּה ("stillness," root דמם), הֶחֱשֵׁיתִי ("I was quiet," root חשׁה). One word for silence would suffice; three suggests the experience required every available synonym. This is not meditative calm. The verse ends with וּכְאֵבִי נֶעְכָּר ("and my pain was churned up"), using a verb that elsewhere describes water made turbid — floodwaters rising against a sealed dam.
+
+The dam breaks in verse 4. The psalmist's heart grows hot: חַם לִבִּי בְּקִרְבִּי ("my heart was hot within me"). His inner musing ignites: בַּהֲגִיגִי תִבְעַר אֵשׁ ("in my meditation fire burned"). The root הגה, used here for "meditation," is the same verb describing a lion's growl in Isaiah 31:4 (כַּאֲשֶׁר יֶהְגֶּה הָאַרְיֵה, "as a lion growls") and a dove's moan in Isaiah 38:14. This is pre-verbal, almost animal pressure that combusts into speech. Jeremiah describes the identical experience: וְהָיָה בְלִבִּי כְּאֵשׁ בֹּעֶרֶת עֲצֻרָה בְּעַצְמֹתָי ("it was in my heart like a burning fire shut up in my bones," Jer 20:9). Both Jeremiah and the psalmist discover that suppressed truth behaves like a physical substance: seal it inside a body and it will find its own exit. Sappho, in Fragment 31, describes the same somatic event from the domain of eros: ἀλλ' ἄκαν μὲν γλῶσσα ἔαγε, λέπτον / δ' αὔτικα χρῶι πῦρ ὐπαδεδρόμηκεν — "but my tongue is broken, and a subtle fire runs under my skin." Both poets arrive at the same law of human physiology: you cannot muzzle fire.
+
+The verse closes with דִּבַּרְתִּי בִּלְשׁוֹנִי ("I spoke with my tongue") — and the echo to verse 2's בִלְשׁוֹנִי is devastating: the tongue targeted for muzzling has become the eruption channel. But here is what matters most about that eruption: what the psalmist actually says. After all that pressure, the speech that escapes is not a curse against the wicked but a prayer to God about death: הוֹדִיעֵנִי יְהוָה קִצִּי ("Tell me, YHWH, my end," v. 5). The muzzle was justified as protection against sinning before enemies. What burst through it was a question about mortality directed at God. The psalm's real subject was never the wicked man. He was the catalyst, not the cause.
+
+## The God Who Cannot Be Escaped
+
+The erupted meditation measures life in the smallest available unit — הִנֵּה טְפָחוֹת נָתַתָּה יָמַי ("Look — handbreadths You have made my days," v. 6), roughly three inches per day allotted — and declares the refrain: אַךְ כׇּל הֶבֶל כׇּל אָדָם נִצָּב ("surely all vapor is every human standing"). The irony of נִצָּב ("standing firm") is the point: even those planted upright are vapor.
+
+At verse 8, the psalm pivots with the discourse marker וְעַתָּה ("and now"), meaning: *given everything I have just said.* Given that life is inches long and humanity is vapor, what remains? The answer: תּוֹחַלְתִּי לְךָ הִיא ("my hope — it is in You"). Radak glosses: אין תקותי ותוחלתי אלא לך היא, ולא לרופאים — "my hope and expectation are only in You, not in physicians." The God who measured out the handbreadths is the only remaining ground of hope — not despite the transience, but because everything else has been eliminated.
+
+What follows is theologically vertiginous. Having declared hope in God, the psalmist falls silent a second time: נֶאֱלַמְתִּי לֹא אֶפְתַּח פִּי ("I was struck mute, I will not open my mouth," v. 10) — the identical verb from verse 3, creating an inclusio (a framing device where the same word brackets a unit). But the motivation has transformed. In verse 3, silence was strategic: the wicked were watching. In verse 10, it is theological: כִּי אַתָּה עָשִׂיתָ ("because You did it"). No grammatical object follows. What did God do? The affliction? The transience? The sin itself? The Hebrew leaves divine responsibility extending to the horizon without specifying its limits.
+
+And this second silence breaks immediately, just as the first one did. Verses 11–12 erupt into petition — הָסֵר מֵעָלַי נִגְעֶךָ ("remove from me Your plague") — and then the psalm reaches its defining paradox. Verse 13 unleashes three imperatives demanding God's attention: שִׁמְעָה ("hear"), הַאֲזִינָה ("give ear"), אַל תֶּחֱרַשׁ ("do not be deaf"). These structurally mirror the three silence-roots of verse 3 — the psalmist's triple silence has been transferred to God as a triple prohibition against silence. The grounds for the appeal invoke land law: כִּי גֵר אָנֹכִי עִמָּךְ תּוֹשָׁב כְּכׇל אֲבוֹתָי ("for I am an alien with You, a sojourner like all my ancestors"). In Leviticus 25:23, God tells Israel: כִּי גֵרִים וְתוֹשָׁבִים אַתֶּם עִמָּדִי ("you are aliens and sojourners with Me"). The psalmist takes that national land-tenure formula and applies it to mortal existence: life itself is a temporary residential permit on God's estate. And under ancient Near Eastern convention, the householder owes protection to the resident alien. The psalmist is filing a legal claim.
+
+Then, one verse later, everything reverses: הָשַׁע מִמֶּנִּי וְאַבְלִיגָה ("look away from me, that I may recover," v. 14). The language is nearly identical to Job 10:20 (הֶרֶף מִמֶּנִּי וְאַבְלִיגָה מְּעָט, "leave me alone, that I may brighten a little"). Rilke arrived at the same vertigo in his First Elegy: *Denn das Schöne ist nichts als des Schrecklichen Anfang* — "For beauty is nothing but the beginning of terror, which we are still just able to endure... Every angel is terrifying." The psalmist can neither endure God's gaze nor survive without it.
+
+The psalm's final word completes a trajectory running since verse 6: from כְאַיִן ("like nothing" — a simile, with the prefix כ preserving a residue of being) to אֵינֶנִּי ("I am not" — direct predication, no residue at all). The psalm prays itself from comparison-to-nothing into identity-as-nothing. It stops there. This is what honest prayer sounds like when the one praying is vapor.
+
+---LITURGICAL-SECTION-START---
+
+#### Full Psalm
+
+Psalm 39 has no fixed place in the standard daily, Shabbat, or festival liturgy as a complete recitation. It does, however, appear in some communities' practice of reciting psalms during the Tahara (the ritual washing of the dead before burial) and during the Shiva mourning period, where its meditation on human transience serves as a theological framework for confronting mortality. The deep research notes that in Anglican tradition, the psalm was appointed for the Order for the Burial of the Dead in the *Book of Common Prayer*, interleaved with 1 Corinthians 15's resurrection narrative — the Church pairing earthly הֶבֶל with eschatological hope in a way the psalm itself deliberately withholds.
+
+#### Key Verses and Phrases
+
+The tradition mined individual phrases from Psalm 39 for several of the liturgical year's most solemn moments. The most consequential deployment is Talmudic. Rabbi Elazar teaches in Berakhot 32b that since the Temple's destruction, שַׁעֲרֵי תְּפִלָּה נִנְעֲלוּ ("the gates of prayer have been locked") — but שַׁעֲרֵי דְּמָעָה לֹא נִנְעֲלוּ ("the gates of tears have never been locked"), citing verse 13: אֶל דִּמְעָתִי אַל תֶּחֱרַשׁ ("do not be deaf to my tears"). The psalm's image of tears as an audible petition that bypasses the locked gates of speech became foundational to Jewish prayer theology: when language fails, weeping still reaches God.
+
+The phrase כְאַיִן נֶגְדֶּךָ ("as nothing before You," v. 6) appears in the daily Shacharit preparatory section, within the meditation *Ribbon Kol Ha'Olamim*, where it is universalized: וְכָל הַגּוֹיִם כְּאַיִן נֶגְדֶּךָ ("and all the nations are as nothing before You"). The liturgical move is striking: the psalm's personal mortality-anguish becomes a declaration of collective insignificance — but the prayer immediately pivots to covenantal identity: אֲבָל אֲנַחְנוּ עַמְּךָ בְּנֵי בְרִיתֶךָ ("but we are Your people, the children of Your covenant"). The liturgy rescues the psalmist's nothingness through the very relationship he claimed as a sojourner.
+
+In Ashkenazic tradition, the phrase from verse 8 — אֲדֹנָי תּוֹחַלְתִּי ("O Lord, You are my hope") — is woven into a piyyut (liturgical poem) during the Shacharit Amidah repetition on Rosh Hashanah, where it precedes the declaration of God's eternal reign. The Tefillah Zakah, the personal confessional recited on the eve of Yom Kippur before Kol Nidrei, adapts verse 6's נֶגְדֶּךָ into a legal plea: לֹא נִתְכַּוַּנְתִּי לִמְרוֹד כְּנֶגְדָּךְ, אַךְ הָלַכְתִּי בַּעֲצַת יִצְרִי הָרָע ("I did not intend to rebel against You, but I followed the counsel of my evil inclination"). The liturgists heard in the psalmist's כִּי אַתָּה עָשִׂיתָ ("because You did it," v. 10) not accusation but an opening for the worshiper's own confession of frailty.
+
+Perhaps most poignantly, the phrase נֶאֱלַמְתִּי דוּמִיָּה ("I was dumb, silent," v. 3) appears in a Selichot piyyut for Yom Kippur Katan — the "minor Day of Atonement" observed monthly — where it is reinterpreted communally: נֶאֱלַמְתִּי דוּמִיָּה מֵאֵין עֲבוֹדַת כֹּהֲנִים ("I was dumb, silent, for there is no priestly service"). The individual psalmist's muteness becomes the nation's: Israel is muzzled not by internal fire but by exile and the loss of the Temple cult. A private psalm about dying becomes a communal psalm about historical catastrophe.
+
+### VERSE COMMENTARY
+
+**Verse 1**
+
+לַמְנַצֵּחַ לִידוּתוּן; מִזְמוֹר לְדָוִד׃
+
+The superscription assigns the psalm to the choirmaster (לַמְנַצֵּחַ, a term heading fifty-five psalms) and to Jeduthun (לִידוּתוּן), a Levitical musician named alongside Asaph and Heman among the Temple music guild leaders (1 Chr 16:41–42; 25:1–6). Only three psalms carry Jeduthun's name: Psalms 39, 62, and 77. All three orbit the theme of silence and waiting before God. Psalm 62 opens: אַךְ אֶל אֱלֹהִים דּוּמִיָּה נַפְשִׁי ("surely my soul waits in silence for God," 62:2), using the same rare noun דּוּמִיָּה that appears in 39:3. Psalm 77 asks: הַלְעוֹלָמִים יִזְנַח אֲדֹנָי ("will the Lord reject forever?" 77:8). This is not coincidence but curation: someone grouped psalms of anguished silence under a single performer's name, creating a thematic repertoire.
+
+The LXX (the Septuagint, the ancient Greek translation of the Hebrew Bible) renders לַמְנַצֵּחַ as εἰς τέλος ("unto the end"), reading the root נצח not as a musical direction but as "enduring" or "final" — the same root that means "forever" in Lamentations 5:20 (לָנֶצַח תִּשְׁכָּחֵנוּ, "will You forget us forever?"). For a psalm consumed by mortality, this accidental irony cuts deep.
+
+The designation מִזְמוֹר ("psalm," from זמר, "to pluck strings") implies instrumental accompaniment. Rashi took the name Jeduthun itself as theologically loaded, connecting it via midrashic wordplay to דָּתוֹת ("edicts/decrees"): the psalm laments עַל הַדָּתוֹת וְעַל הַדִּינִין וְהַגְּזֵרוֹת שֶׁל צָרָה — "concerning the edicts and the distressing decrees decreed upon Israel." For Rashi, writing under the pressures of medieval Christendom, a personal lament about mortality became a national lament about persecution — a reading the psalm's language of silence-before-oppressors easily accommodates.
+
+**Verse 2**
+
+אָמַרְתִּי אֶשְׁמְרָה דְרָכַי מֵחֲטוֹא בִלְשׁוֹנִי; אֶשְׁמְרָה לְפִי מַחְסוֹם — בְּעֹד רָשָׁע לְנֶגְדִּי׃
+
+The Talmud (Gittin 7a) reports that Mar Ukba, harassed by enemies he could have denounced to the Roman authorities, wrote to Rabbi Elazar for permission to retaliate. Rabbi Elazar's reply quoted this verse: אֶשְׁמְרָה לְפִי מַחְסוֹם בְּעֹד רָשָׁע לְנֶגְדִּי ("I will keep a muzzle on my mouth while the wicked one is before me") — adding: אַף עַל פִּי שֶׁרָשָׁע לְנֶגְדִּי, אֶשְׁמְרָה לְפִי מַחְסוֹם ("even though the wicked one is before me, I will keep a muzzle on my mouth"). The verse thus became a legal prooftext for restraining speech even when one possesses the power to destroy.
+
+The identity of the רָשָׁע ("wicked one") drew varied readings. Ibn Ezra identifies him matter-of-factly as a visitor to the psalmist's sickbed — שֶׁבָּא לְבַקֵּר אוֹתִי ("who came to visit me"). Radak develops this: the wicked man comes to see the psalmist's pain and will mock him publicly — וּבַחוּץ יְחָרְפֵנִי בְּפִיו ("and outside he will reproach me with his mouth"). The silence, then, is strategic: to cry out before such a person would give him material. Metzudat David adds a psychological refinement: כִּי אֲחַשֹּׁב כַּאֲשֶׁר אֶצְעַק אָז יִשְׂמַח בְּצָרָתִי ("for I think that when I cry out, he will rejoice in my trouble"). The psalmist's pain is real, but self-expression would only become the enemy's entertainment.
+
+Cicero, facing an analogous situation in the Roman Senate — forced patience while Catiline sat in plain view — opened his First Oration with the eruption itself: *Quo usque tandem abutere, Catilina, patientia nostra?* ("When, O Catiline, do you mean to cease abusing our patience?"). Cicero skips the internal combustion and begins at ignition. The psalmist, by contrast, spends three full verses documenting the agony of holding his mouth shut before he finally speaks — making the restraint, rather than the outbreak, the dramatic center.
+
+**Verse 3**
+
+נֶאֱלַמְתִּי דוּמִיָּה הֶחֱשֵׁיתִי מִטּוֹב; וּכְאֵבִי נֶעְכָּר׃
+
+The phrase מִטּוֹב ("from good") is critically ambiguous. Radak offers three readings: the psalmist was silent *even from speaking good things* (self-censorship so total it eliminated legitimate speech); or he was silent *because no good remained* to speak about; or he suppressed even his inner thoughts of hope. Ibn Ezra and Metzudat David favor the first: אֲפִלּוּ מִדִּבֵּר טוֹב הֶחֱשֵׁיתִי ("I was silent even from speaking good"). This transforms the silence from mere restraint into self-violence — the psalmist has muzzled not just complaint but comfort, not just blasphemy but prayer. The totality of the silencing makes the eruption in verse 4 inevitable.
+
+The verb נֶעְכָּר ("churned up"), from the root עכר, describes muddied water — the same root that names the valley of Achor ("trouble") in Joshua 7:24–26, where Achan's sin troubled all Israel. Pain, in this image, is not a sharp stab but a turbid roiling: think of clear water becoming opaque. And this internal churning bridges directly to verse 4's thermal imagery. Job 41:23, describing Leviathan, links stirred water to boiling: יַרְתִּיחַ כַּסִּיר מְצוּלָה ("he makes the deep boil like a pot"). The psalmist's silence does not contain his pain; it heats it.
+
+A phonological bridge connects this verse to the psalm's climax. The psalmist's silence here uses the root חשׁה (הֶחֱשֵׁיתִי, "I was quiet"); in verse 13, the feared divine silence uses the near-homophone root חרשׁ (אַל תֶּחֱרַשׁ, "do not be deaf"). The psalmist's virtue in verse 3 becomes God's threat in verse 13 — same sound, same silence, transferred from human restraint to divine indifference.
+
+**Verse 4**
+
+חַם לִבִּי בְּקִרְבִּי; בַּהֲגִיגִי תִבְעַר אֵשׁ — דִּבַּרְתִּי בִּלְשׁוֹנִי׃
+
+The root הגה, the basis of הֲגִיגִי ("my meditation"), covers an astonishing semantic range: Torah study (Joshua 1:8: וְהָגִיתָ בּוֹ יוֹמָם וָלָיְלָה, "you shall meditate on it day and night"), a lion's growl (Isa 31:4), a dove's moan (Isa 38:14), and a magician's mutter (Isa 8:19). Klein's lexicon notes its probable onomatopoeic origin: the root imitates the inarticulate sound a throat makes before articulation. The "meditation" that produces fire in this verse is closer to a growl than to rational reflection — and the phonetic repetition in בַּהֲגִיגִי (`ba-ha-ghiy-GHIY`) itself mimics a low, redoubled murmur.
+
+The verb תִבְעַר ("burned"), from בער, carries a second meaning the psalmist may be exploiting. Elsewhere in the Psalter, the same root means "to be brutish": Psalm 92:7 uses בַּעַר ("brute") for a person too stupid to understand God's ways. The fire-root and the stupidity-root are identical. The compulsion to speak may simultaneously be fiery passion and the loss of rational control — the psalmist's carefully maintained silence degrading into animal instinct.
+
+Malbim reads this verse philosophically, as the soul's investigation of its own nature: the psalmist fears that inquiring into the soul's mortality will lead to heresy — the belief that the soul, like the body, perishes. The fire, in Malbim's reading, is the burning danger of a question that cannot be safely asked. This is an unusual but internally coherent reading: the "sin of the tongue" in verse 2 was not complaint but metaphysical speculation, and the eruption in verse 4 is the philosopher's inability to stop thinking.
+
+**Verse 5**
+
+הוֹדִיעֵנִי יְהוָה קִצִּי וּמִדַּת יָמַי מַה הִיא; אֵדְעָה מֶה חָדֵל אָנִי׃
+
+This is the first direct address to God in the psalm, meaning the "erupted speech" of verse 4 goes immediately to YHWH rather than to bystanders. The psalmist demands to know his קֵץ ("end/limit"), a word that elsewhere carries eschatological weight — Daniel's visions of the קֵץ (Dan 12:13) point to history's climax. Here the word is brutally personal: not the end of all things, but the end of *me*.
+
+The self-designation מֶה חָדֵל אָנִי ("how fleeting I am") is extraordinary. The word חָדֵל, a participial adjective from חדל ("to cease, stop"), defines the psalmist's identity as constituted by impending cessation — "I am a ceasing-one." BDB suggests emending to חֶלֶד ("lifespan"), which would smooth the grammar but drain the theological force. The MT's reading makes cessation an essence rather than a predicate: the psalmist IS what he is about to not-be. Isaiah 53:3 uses the same root for the suffering servant: חֲדַל אִישִׁים ("forsaken of men"), a resonance that later tradition could not ignore.
+
+The Talmud (Shabbat 30a) tells a story about this verse: David asked God, הוֹדִיעֵנִי ה׳ קִצִּי ("tell me, YHWH, my end"), and God replied that it is a divine decree not to reveal the time of anyone's death. David persisted: "On what day will I die?" God answered: "On a Shabbat." This aggadah captures the verse's paradox: the petition to know one's death-date is genuine but unanswerable, since the knowledge would either paralyze living or generate the very existential crisis the psalm describes.
+
+**Verse 6**
+
+הִנֵּה טְפָחוֹת נָתַתָּה יָמַי; וְחֶלְדִּי כְאַיִן נֶגְדֶּךָ — אַךְ כׇּל הֶבֶל כׇּל אָדָם נִצָּב סֶלָה׃
+
+The word טְפָחוֹת ("handbreadths") spatializes time. A טֶפַח measures roughly three inches — the width across four fingers. It is the smallest standard linear measure, used for the thickness of the molten sea in Solomon's Temple (1 Kgs 7:26). In Isaiah 40:12, God measures the cosmos: מִי מָדַד בְּשָׁעֳלוֹ מַיִם וְשָׁמַיִם בַּזֶּרֶת תִּכֵּן ("who has measured the waters in the hollow of his hand, and gauged the heavens with a span?"). The irony is precise: the God who measures the heavens in handspans has measured this man's life in the same units — but what spans the cosmos barely spans a few days.
+
+The rare noun חֶלְדִּי ("my lifespan") appears only three times in the Psalter (Pss 17:14, 39:6, 49:2). The LXX translates it as ὑπόστασις ("substance, reality"), which generates its own irony: the psalmist's "substance" is כְאַיִן ("like nothing"). When the same Greek word reappears in verse 8 for the psalmist's "hope," later readers could detect a transfer: the substance drained from human life reappears as the substance of trust in God.
+
+Pindar, writing in the fifth century BCE, reached the same conclusion about human existence but pushed it one degree further: ἐπάμεροι· τί δέ τις; τί δ᾽ οὔ τις; σκιᾶς ὄναρ / ἄνθρωπος — "Creatures of a day! What is someone? What is no one? A dream of a shadow is man" (*Pythian 8*, ll. 95–96). Both poets use shadow-language to reduce humanity to an optical illusion. But Pindar finds consolation in momentary divine glory; the psalmist finds none in this verse — only the refrain: אַךְ כׇּל הֶבֶל כׇּל אָדָם נִצָּב ("surely all vapor is every human standing"). The participle נִצָּב ("standing firm") is devastating: the posture of stability is itself vaporous.
+
+Brahms heard this verse and built the third movement of his *Ein deutsches Requiem* (1868) around it. The baritone soloist introduces the "man theme" — somber, isolated — and the question *Nun Herr, wess soll ich mich trösten?* ("Now Lord, what shall comfort me?") hangs over thirty-six bars of sustained D pedal point before the chorus erupts into a D-major fugue: the human transience of Psalm 39 resolved into the permanence of Wisdom 3:1 (the souls of the righteous in God's hand). Brahms gave the psalm the resolution it denies itself.
+
+**Verse 7**
+
+אַךְ בְּצֶלֶם יִתְהַלֶּךְ אִישׁ; אַךְ הֶבֶל יֶהֱמָיוּן — יִצְבֹּר וְלֹא יֵדַע מִי אֹסְפָם׃
+
+The word בְּצֶלֶם triggered a medieval debate. Rashi, following Dunash, reads it as "darkness" (related to צַלְמָוֶת, "death-shadow"), while Menachem ben Saruq read it as "image" (as in בְּצֶלֶם אֱלֹהִים, "in the image of God," Gen 1:26–27). The LXX settles the argument in Menachem's favor by translating εἰκών — the exact Greek word used in Genesis 1:26–27 for God's image. This makes verse 7 a deliberate inversion of creation theology: the being made *in God's image* now walks about as *merely* an image, a picture without the substance behind it. Image-bearer reduced to image-only.
+
+The verb יִתְהַלֶּךְ ("walks about") is a Hithpael — a reflexive, iterative form suggesting habitual, restless motion. The same form describes Enoch walking with God (Gen 5:22: וַיִּתְהַלֵּךְ חֲנוֹךְ אֶת הָאֱלֹהִים) and God walking in Eden (Gen 3:8). Here, human walking-about is a hollow parody of those sacred walks: purposeless bustle rather than divine companionship.
+
+The verse then shifts from singular to plural: אִישׁ ("a man") walks, but they (יֶהֱמָיוּן, "they roar") make a tumult. The root המה describes sea-waves (Ps 46:4), crowd-chaos (Ps 55:15), and a lion's growl (Jer 51:55). Individual identity dissolves into collective noise — a sea of futile striving. And the final clause delivers the punch: יִצְבֹּר וְלֹא יֵדַע מִי אֹסְפָם ("he heaps up and does not know who will gather them in"). The verb אסף carries a double meaning: to gather goods and to be "gathered" in death (נֶאֱסַף אֶל עַמָּיו, "gathered to his people," Gen 25:8). The accumulator does not know his collector — whether a human heir or death itself.
+
+Horace, in *Odes* II.14, names the heir the psalmist leaves blank: *absumet heres Caecuba dignior* — "a worthier heir will consume your Caecuban wine." Both poets puncture the illusion of ownership. But Horace allows himself ironic amusement; the psalmist finds only הֶבֶל.
+
+**Verse 8**
+
+וְעַתָּה מַה קִּוִּיתִי אֲדֹנָי; תּוֹחַלְתִּי לְךָ הִיא׃
+
+Two different Hebrew roots for hope appear in this five-word verse. The first, קִוִּיתִי, derives from קוה — a root related to the noun תִּקְוָה, which means both "hope" and "cord" (the same word describes Rahab's scarlet cord in Joshua 2:18). The second, תּוֹחַלְתִּי, derives from יחל, the trusting hope that characterizes the Psalter's most patient sufferers (Ps 130:7: יַחֵל יִשְׂרָאֵל אֶל יְהוָה, "let Israel hope in YHWH"). The two words are not redundant; they capture different postures — taut, expectant waiting (קוה) and settled, trusting confidence (יחל) — as if one hope-word cannot hold the paradox of directing trust toward the God who made life vapor.
+
+The divine name shifts here to אֲדֹנָי ("my Lord/Master") — the psalm's only occurrence. Surrounding verses use יְהוָה (vv. 5, 13), the covenant name. The switch at the structural pivot is precise: אֲדֹנָי emphasizes sovereignty and ownership. After the meditation on transience, the psalmist addresses God not as covenant partner but as Master — and this sovereignty-language becomes paradoxically the ground of hope. Because You are Lord of the handbreadths, You are the only one I can wait for.
+
+**Verse 9**
+
+מִכׇּל פְּשָׁעַי הַצִּילֵנִי; חֶרְפַּת נָבָל אַל תְּשִׂימֵנִי׃
+
+The psalm deploys its strongest sin-vocabulary for self-description. Hebrew has three primary terms for wrongdoing: חטא ("missing the mark"), עָוֹן ("iniquity," v. 12), and פֶּשַׁע ("deliberate rebellion against a sovereign"). The psalmist uses the last — the word for revolt, treason, conscious defiance. This casts retrospective light on the silence of verse 2: perhaps the muzzle was not merely prudential but guilty. The psalmist kept quiet before the wicked not only to deny them ammunition but because he had ammunition to deny.
+
+The word נָבָל ("fool/villain") carries moral weight beyond mere stupidity. It is Nabal's name (1 Sam 25:25: כִּשְׁמוֹ כֵּן הוּא, נָבָל שְׁמוֹ וּנְבָלָה עִמּוֹ, "as his name is, so is he — Fool is his name, and folly is with him"), and it describes the arch-atheist of Psalm 14:1 (אָמַר נָבָל בְּלִבּוֹ אֵין אֱלֹהִים, "the fool says in his heart, 'there is no God'"). Rashi, characteristically, identifies the נָבָל with Esau and the nations: הָבֵא גַם עָלָיו נְגָעִים — "bring plagues upon him too, so he cannot say, 'You suffer and we do not.'" The plea is not for the wicked to be punished but for the asymmetry to be equalized.
+
+**Verse 10**
+
+נֶאֱלַמְתִּי לֹא אֶפְתַּח פִּי; כִּי אַתָּה עָשִׂיתָ׃
+
+The exact phrase כִּי אַתָּה עָשִׂיתָ ("because You did it") appears four times in the Hebrew Bible, and each occurrence supplies a different implicit object. In 2 Samuel 12:12, God tells David through Nathan: כִּי אַתָּה עָשִׂיתָ בַסָּתֶר ("because you acted in secret") — the object is David's sin. In Jeremiah 14:22, the people declare: כִּי אַתָּה עָשִׂיתָ אֶת כׇּל אֵלֶּה ("because You made all these things") — the object is creation. In Lamentations 1:21, Jerusalem cries: כִּי אַתָּה עָשִׂיתָ ("because You did it") — the object is destruction. In Psalm 39:10, no object is stated, and the concordance pattern suggests this is deliberate: the phrase functions as a blank check of divine responsibility. Radak resolves it beautifully: לֹא בָאוּ לִי הַמַּכְאוֹבִים מִיַּד בְּנֵי אָדָם אֶלָּא מִיָּדְךָ, לְפִיכָךְ נֶאֱלַמְתִּי — "the pains did not come to me from human hands but from Yours; therefore I was struck mute." There is no human adversary to blame, no appeal court above God. The psalmist's silence is not consent but the absence of alternatives.
+
+This second נֶאֱלַמְתִּי breaks just as instantly as the first. The gap between stated resolve (לֹא אֶפְתַּח פִּי, "I will not open my mouth") and actual behavior (the imperatives of vv. 11–13) is zero verses. The psalm's pattern has become clear: every silence is temporary. Human beings cannot sustain muteness before God.
+
+**Verses 11–12**
+
+הָסֵר מֵעָלַי נִגְעֶךָ; מִתִּגְרַת יָדְךָ אֲנִי כָלִיתִי׃
+בְּתוֹכָחוֹת עַל עָוֹן יִסַּרְתָּ אִישׁ; וַתֶּמֶס כָּעָשׁ חֲמוּדוֹ — אַךְ הֶבֶל כׇּל אָדָם סֶלָה׃
+
+The word נִגְעֶךָ ("Your plague") carries the possessive suffix like an accusation: not *a* plague but *Your* plague — divine ownership of the affliction boldly asserted. The root נגע means "to touch," making God's plague God's devastating touch: the same root appears in Job 19:21 (כִּי יַד אֱלוֹהַּ נָגְעָה בִּי, "for the hand of God has touched me"). The word תִּגְרָה ("blow/provocation"), from the root גרה ("to stir up conflict"), is a hapax legomenon — it appears nowhere else in the Hebrew Bible. Klein's lexicon connects it to the Hithpael of גרה, as in Deuteronomy 2:9: וְאַל תִּתְגָּר בָּם ("do not provoke them to war"). God's hand does not merely punish; it picks a fight.
+
+Verse 12 shifts from violent imagery to something quieter and more devastating. God chastises a man for sin and then וַתֶּמֶס כָּעָשׁ חֲמוּדוֹ ("dissolves like a moth what he treasures"). The moth (עָשׁ) destroys from within, silently, invisibly — unlike fire or sword. And what it targets is specifically חֲמוּדוֹ ("his treasure/beloved"), from the root חמד, the very verb of the tenth commandment (לֹא תַחְמֹד, "you shall not covet," Exod 20:17). God consumes what the man most desires.
+
+The LXX reads not "moth" but ἀράχνη ("spider web"), offering a different destruction-image: not the slow eating of the beloved but the fragile collapse of everything one has built. Both metaphors work, but the MT's moth is more intimate and more cruel. In Hosea 5:12, God becomes the moth: וַאֲנִי כָעָשׁ לְאֶפְרָיִם ("I am like a moth to Ephraim"). William Blake, in "The Sick Rose," captured the same logic of invisible, internal consumption: "The invisible worm / That flies in the night... / Does thy life destroy." Both the psalmist and Blake understand that the most devastating judgments are the ones you do not see coming — the ones that eat what you love from the inside.
+
+The second הֶבֶל refrain with סֶלָה creates a structural bracket with verse 6, framing the psalm's central section: human transience declared, petitioned against, and declared again, unchanged.
+
+**Verse 13**
+
+שִׁמְעָה תְפִלָּתִי יְהוָה וְשַׁוְעָתִי הַאֲזִינָה; אֶל דִּמְעָתִי אַל תֶּחֱרַשׁ — כִּי גֵר אָנֹכִי עִמָּךְ תּוֹשָׁב כְּכׇל אֲבוֹתָי׃
+
+Three imperatives against God's silence exactly mirror three silence-roots in verse 3: שִׁמְעָה ("hear"), הַאֲזִינָה ("give ear"), אַל תֶּחֱרַשׁ ("do not be deaf"). The transfer is precise: what was the psalmist's virtue (silence) becomes God's threat (silence). And the synesthetic middle clause — הַאֲזִינָה אֶל דִּמְעָתִי ("give ear to my tears") — asks God to *hear* something that is *seen*. Tears are the only petition available to a man who was struck mute in verse 10. They bypass the problematic tongue entirely.
+
+The formula כִּי גֵר אָנֹכִי עִמָּךְ תּוֹשָׁב ("for I am an alien with You, a sojourner") quotes Abraham before the Hittites (Gen 23:4: גֵּר וְתוֹשָׁב אָנֹכִי עִמָּכֶם, "I am an alien and sojourner among you") and David's temple prayer (1 Chr 29:15: כִּי גֵרִים אֲנַחְנוּ לְפָנֶיךָ וְתוֹשָׁבִים כְּכׇל אֲבֹתֵינוּ, "for we are sojourners before You, and transients like all our ancestors"). But the psalmist's formulation changes the preposition: not "among you" (human community) or "before You" (divine presence) but עִמָּךְ — "with You," the preposition of companionship. The sojourner status is relational. And in the legal world of Leviticus 25:23, the גֵּר is owed protection by the landowner. The psalmist is not simply describing his condition; he is activating an obligation.
+
+Marcus Aurelius arrived at an identical metaphor from Stoic premises: ὁ δὲ βίος... ξένου ἐπιδημία — "life is a stranger's sojourn" (*Meditations* II.17). But for the Stoic, this means detachment: expect nothing, need nothing. For the psalmist, being God's stranger means the opposite — it is a claim on divine hospitality. Bashō, opening *Oku no Hosomichi* (1689), found comfort where the psalmist found vulnerability: 月日は百代の過客にして ("Days and months are travelers of eternity"). If everything wanders, wandering is home. The psalmist cannot afford that serenity. His wandering is headed somewhere specific: verse 14.
+
+**Verse 14**
+
+הָשַׁע מִמֶּנִּי וְאַבְלִיגָה; בְּטֶרֶם אֵלֵךְ וְאֵינֶנִּי׃
+
+The verb הָשַׁע ("look away"), from שׁעה ("to gaze, regard"), normally carries positive connotations — God שָׁעָה ("looked with favor") on Abel's offering (Gen 4:4). To ask God to stop looking is to invert the fundamental gesture of biblical piety. The Psalter's standard plea is the opposite: פְּנֵה אֵלַי ("turn to me," Ps 25:16), הַבִּיטָה ("look," Ps 80:15). This is what scholars call a "negative petition" — prayer that asks God not to act but to cease acting. The closest parallels are all in Job: הֶרֶף מִמֶּנִּי וְאַבְלִיגָה מְּעָט ("leave me alone that I may brighten a little," Job 10:20); שְׁעֵה מֵעָלָיו וְיֶחְדָּל ("look away from him, that he may rest," Job 14:6). The verbal and syntactic parallels between Psalm 39:14 and Job 10:20 are so close — identical verb forms, identical syntax — that either one quotes the other, or both draw from a shared liturgical tradition of terminal petition.
+
+The rare verb וְאַבְלִיגָה ("that I may recover" or "brighten") appears only three times in the Hebrew Bible, all in this same textual neighborhood (Ps 39:14; Job 9:27; Job 10:20). Klein's lexicon associates it with Arab. *balija* ("to gleam, smile") but notes the meaning in these contexts is closer to "find momentary relief." The petition is minimal: not healing, not salvation, not meaning — just a single moment of respite before annihilation.
+
+The psalm's final clause, בְּטֶרֶם אֵלֵךְ וְאֵינֶנִּי ("before I go and am not"), completes the ontological trajectory begun in verse 6. There, life was כְאַיִן ("like nothing") — a simile, with the prefix כ preserving a sliver of being. Here, the comparison dissolves: וְאֵינֶנִּי is not "like" non-being but non-being itself, predicated directly. The psalm moves from resemblance to identity. And it stops.
+
+Radak offers the only consolation the tradition could find: the psalmist asks for relief so that he may לַעֲשׂוֹת רְצוֹנְךָ ("do Your will") before death — since כִּי אֵין מַעֲשֶׂה וְחֶשְׁבּוֹן... בִּשְׁאוֹל ("there is no deed or reckoning in Sheol," Eccl 9:10). Even this reading concedes the psalm's premise: the only reason to want another moment of life is that death forecloses everything — action, thought, relationship. In the contrast between Homer's Chryses, who begs Apollo to *turn* his lethal gaze toward enemies (τίσειαν Δαναοὶ ἐμὰ δάκρυα σοῖσι βέλεσσιν, "may the Greeks pay for my tears with your arrows," *Iliad* I.42), and the psalmist, who begs God to turn his lethal gaze *away* from himself, the difference between heroic religion and biblical lament stands exposed. The psalmist has no enemies to redirect God toward. He is the target, the plague, the problem. All he asks is that God blink.

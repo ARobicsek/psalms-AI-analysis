@@ -1304,18 +1304,25 @@ class CopyEditor:
         """
         # Opening quote → matching closing quote, content has no Latin letters
         # and contains at least one Hebrew/Greek letter.
+        #
+        # S415: a CLOSING quote is not an opening one. Ps 86 read
+        #     וְאַתָּה, "But You": <Hebrew…>, "But You, O Lord…"
+        # and the `"` after `You` (a closing quote) paired with the `"` before `But` (an opening
+        # one) around a Latin-free span, deleting both, unreported. So: an opening quote starts a
+        # word (at the start, after whitespace or an opening bracket/dash), a closing quote does
+        # not run into a letter, and a wrapping pair hugs its content (no space just inside).
+        Q = '"\u201C\u201D\u2018\u2019\''
         pattern = re.compile(
-            # not a source-language mark glued to its letter: a Hebrew abbreviation's
-            # gershayim/geresh (ג"כ, מה') or a Greek elision (δ', ἐπ')
-            r'(?<![֐-׿Ͱ-Ͽἀ-῿])'
-            r'(?P<open>["\u201C\u201D\u2018\u2019\'])'
-            r'(?P<body>[^"\u201C\u201D\u2018\u2019\'A-Za-z\n]*'
-            r'[\u0590-\u05FF\u0370-\u03FF\u1F00-\u1FFF]'
-            r'[^"\u201C\u201D\u2018\u2019\'A-Za-z\n]*)'
-            r'(?P<close>["\u201C\u201D\u2018\u2019\'])'
+            # not a source-language mark glued to its letter (a Hebrew abbreviation's
+            # gershayim/geresh, ג"כ, מה'; a Greek elision, δ', ἐπ'), nor a closing quote
+            r'(?<![^\s(\[—–])'
+            rf'(?P<open>[{Q}])'
+            rf'(?P<body>(?=[^{Q}A-Za-z\n]*[\u0590-\u05FF\u0370-\u03FF\u1F00-\u1FFF])'
+            rf'[^{Q}A-Za-z\s](?:[^{Q}A-Za-z\n]*[^{Q}A-Za-z\s])?)'
+            rf'(?P<close>[{Q}])'
             # nor one glued to the letter that FOLLOWS it: an abbreviation's second
-            # half (ר"י) or a Greek aphaeresis ('πιδεύης)
-            r'(?![֐-׿Ͱ-Ͽἀ-῿])'
+            # half (ר"י), a Greek aphaeresis ('πιδεύης), or the next quotation's first word
+            r'(?![֐-׿Ͱ-Ͽἀ-῿A-Za-z0-9])'
         )
         count = 0
 

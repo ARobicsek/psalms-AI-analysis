@@ -708,11 +708,18 @@ class MasterEditor(MasterEditorV2):
 
     WRITER_MODES = ("forest", "v4")
 
-    def __init__(self, *args, writer_mode: str = "forest", **kwargs):
+    def __init__(self, *args, writer_mode: str = "forest", special_instruction: Optional[str] = None,
+                 **kwargs):
         if writer_mode not in self.WRITER_MODES:
             raise ValueError(f"writer_mode must be one of {self.WRITER_MODES}, not {writer_mode!r}")
+        # Session 414: the forest writer's special instruction (forest_writer.with_special_instruction).
+        # The one-call V4 prompt has no slot for it; that is MasterEditorSI's job.
+        if special_instruction and writer_mode != "forest":
+            raise ValueError("a special instruction reaches only the forest writer; for the one-call "
+                             "V4 prompt use MasterEditorSI (scripts/run_si_pipeline.py)")
         super().__init__(*args, **kwargs)
         self.writer_mode = writer_mode
+        self.special_instruction = special_instruction
 
     def _format_analysis_for_prompt(self, analysis: Dict, analysis_type: str) -> str:
         """Override to use v4 labels and include lexical insights for micro.
@@ -1392,7 +1399,11 @@ class MasterEditor(MasterEditorV2):
         if effort_for(model) == "max":
             raise ValueError("the forest writer must not run at effort max: on Opus 5.5 it spent all "
                              "128K output tokens thinking and wrote nothing (S384)")
-        inputs = fw.extract_inputs_block(prompt)
+        inputs = fw.with_special_instruction(fw.extract_inputs_block(prompt),
+                                             getattr(self, "special_instruction", None))
+        if getattr(self, "special_instruction", None):
+            self.logger.info(f"[forest] the author's special instruction ({len(self.special_instruction):,} "
+                             "chars) is the last block of the inputs")
         essay_instr = fw.essay_instructions(psalm_number, inputs)
         verses = fw.psalm_verse_numbers(inputs)
         verse_instr = fw.verse_instructions(len(verses))

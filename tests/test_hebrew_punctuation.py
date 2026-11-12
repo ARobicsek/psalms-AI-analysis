@@ -59,3 +59,20 @@ def test_a_quotation_ends_with_its_translations_end_mark():
                  'words—וּמִצּוּר דְּבַשׁ אַשְׂבִּיעֶ**ךָ**, "I would sate **you**"—He'):  # runs on
         assert E(same) == same
     assert E(E(s)) == E(s)
+
+
+def test_a_translation_ending_in_a_nested_quotation_still_ends_the_hebrew():
+    """S415, Ps 86: `…'House of Jacob.'"` and `'Do not fear!'"` left the Hebrew with no end mark."""
+    from src.utils.hebrew_punctuation import end_hebrew_quotations as E
+    s = ('rubric: רַק מַתְחִילִים מִן בֵּית יַעֲקֹב, "one begins from \'House of Jacob.\'" Hasidic')
+    assert E(s) == s.replace('יַעֲקֹב, "', 'יַעֲקֹב. "')
+    q = 'Lam 3:57: קָרַבְתָּ בְּיוֹם אֶקְרָאֶךָּ, אָמַרְתָּ אַל־תִּירָא, "You said, ‘Do not fear!’" Both'
+    assert E(q) == q.replace('אַל־תִּירָא, "', 'אַל־תִּירָא! "')
+
+
+def test_a_split_divine_name_does_not_break_a_quotation_or_its_bible_match():
+    """S415: אֲדֹ‑נָי (U+2011) is one word: the end mark is still added, and the span still matches."""
+    from src.utils.hebrew_punctuation import end_hebrew_quotations as E, norm
+    s = 'is: כִּי־אַתָּה אֲדֹ‑נָי טוֹב, "For You, Lord, are good." Every'
+    assert E(s) == s.replace('טוֹב, "', 'טוֹב. "')
+    assert norm('אֲדֹ‑נָי') == 'אדני'

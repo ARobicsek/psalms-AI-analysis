@@ -9,6 +9,30 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 415 (2026-11-12): Ps 86 DOCX fixes: the split divine name broke lifted quotations; missing Hebrew end marks; the copy editor's quote stripper deleted real quotes ($0)
+
+**The ask.** The author, on the Ps 86 guide: "the dash in the hebrew adonai is causing weird line breaks in quotations. and some quoted hebrew sentences don't have a period." Record: `archive/S415_ps86_docx_fixes/README.md`.
+
+**Found and fixed.** (1) `document_generator._split_long_hebrew_block`'s `heb_word` did not know U+2011 (`divine_names_modifier.SPLIT`), so a quotation was lifted up to אֲדֹ and the rest (‑נָי…) lifted again as a second block, the hyphen at its far end; U+2011 is now inside a word. Sweep: 21 lines change, all containing U+2011 (Ps 86: 19; Pss 80, 84: 1 each). (2) `hebrew_punctuation._END_MARK` did not see a sentence end inside a nested quote (`…'House of Jacob.'"`), so the Hebrew got no period; `_WORD` takes U+2011 and `norm` drops it. Sweep: 43 lines in 23 guides gain their mark, all correct. (3) The v. 15 essay printed `"But You: <Hebrew>, But You, O Lord…"`: `CopyEditor._strip_quotes_around_source_text` paired a CLOSING quote with the next OPENING one around a Latin-free span and deleted both, unreported. Now an opening quote must start a word, a closing one must not run into a letter, and the pair must hug its content.
+
+**The stripper's damage is wider.** 123 confirmed sites in 31 guides (Pss 27, 29, 54–86), mostly glossed-word lists (`X, "a"; Y, "b"` → `X, "a; Y, b"`). Ps 86's 4 repaired (`repair_quotes.py`), re-rendered, copied to Documents; the rest offered; the author: "no need to repair the others". **594 tests pass** (+6: `tests/test_copy_editor_quote_strip.py` new; two each added to the punctuation tests).
+
+---
+
+## Session 414 (2026-11-04): Ps 39 re-run with a special instruction (the Abraham–David reading); the production runner takes `--special-instruction` ($7.81)
+
+**The ask.** The author, preparing a dvar Torah for Chayei Sarah (haftarah 1 Kgs 1:1–31): re-run Ps 39 "not overwriting the original", "EVERYTHING runs fresh", through "the SI version of the pipeline", with a special-instructions file fleshing out their notes (Gen 23's גֵּר־וְתוֹשָׁב … עִמָּכֶם vs 39:13; the root שמע ×6 and בְּאׇזְנֵי ×3 in Gen 23; land vs time and Lev 25:23; "before I go" as settling affairs; מַה־הִוא / מַה־הִיא; Halevi's כְּגֵר תּוֹשָׁב … בְּבִטְנָהּ נַחֲלָתִי); and save the attached deep research and check under the right names. Record: `archive/psalm_39_S414_si_run/README.md`.
+
+**Found.** `run_si_pipeline.py` had not kept up with production: one-call V4 writer on Opus, legacy S374 echoes, no fact check / revision / editors' report; and its SI splice sits above `## YOUR INPUTS`, which the forest writer never sends.
+
+**Built.** `run_enhanced_pipeline.py --special-instruction FILE` (explicit only: auto-detect would make a plain production run of Pss 8, 19, 21, 28, 30, 39, 43, 67 pick up old files). `forest_writer.with_special_instruction` puts the text, under `### THE AUTHOR'S SPECIAL INSTRUCTION FOR THIS GUIDE` and a one-paragraph precedence note, as the LAST block of the INPUTS (writer-only tail; the SD-cached head byte-identical), so both forest calls read it, on Argon or Opus. `MasterEditor(special_instruction=...)` refuses `writer_mode="v4"`. Tests +3: **588 pass**. `run_si_pipeline.py` unchanged.
+
+**Files.** Old Ps 39 deep research, echoes, the author's earlier SI and two `output/debug` writer files backed up to the archive (data/ is gitignored). The SI file (12,389 chars) states the author's five observations with checked texts and adds graded leads, all checked against tanakh.db / Sefaria: 1 Chr 29:15 (David's last prayer: גֵרִים … וְתוֹשָׁבִים כְּכׇל־אֲבֹתֵינוּ כַּצֵּל יָמֵינוּ … וְאֵין מִקְוֶה); בְּשֵׂיבָה טוֹבָה (4× in the Bible: Abraham ×2, Gideon, David in 1 Chr 29:28); Jeduthun in 1 Chr 25:1 inside the last-days section; the heir (Gen 15:2–3; 1 Kgs 1:20, 27 וְלֹא הוֹדַעְתָּ vs 39:5 הוֹדִיעֵנִי); Shimei (2 Sam 16:10 … עָשִׂיתָה vs 39:10 כִּי אַתָּה עָשִׂיתָ); Shabbat 30a (Rav reads 39:5 as David bargaining over his death day); Halevi's whole poem (moth, בְּטֶרֶם, fathers, וּמָתַי גַּם אֲנִי אֶעְשֶׂה לְבֵיתִי).
+
+**Run** (`PSALMS_OUTPUT_ROOT=output/_si_ps39_S414`, exit 0): cleaner 7¢ (12/13 edits; the ambiguous 13th applied by hand before the bundle), macro $0.35, echoes $1.01, micro + bundle $1.33 (304K), SD $1.67, Argon writer $1.01 (essay 3,529 → 3,172 words after the edit), fact check $1.22 (34/270 contradicted, 12.6/100), revision $0.58 (34/34), copy editor $0.45. The essay argues the reading and names where Abraham does not fit. The checker caught one SI error (Gen 18:27 is not Abraham's opening plea) and four writer overreaches; all fixed. **One checker error reverted by hand**: Halevi's עֲצָמַי "corrected" to עַצְמִי from an unpointed witness; restored, DOCX re-rendered ($0). Brahms Requiem III (sets Ps 39:5–8; already in the Ps 49 guide) cut by the repeat rule: offered. Guide: `Documents/Psalm study guide/Psalm 39 - Abraham and David (SI 2026-11).docx` (+ PDF, 24 pp); `output/psalm_39/` and the March `Psalm 39.docx` untouched.
+
+---
+
 ## Session 413 (2026-11-02): Ps 86 run and supervised; the S412 changes pass their first live run; qamats qatan restored to the concordance, Rashi re-pinned, the glued `---` and the stray `**` in lifted Hebrew fixed ($7.94)
 
 **The ask.** The author: "please run and supervise psalm 86". Record: `archive/psalm_86_S413_run/README.md` (log `run.log` there, local only).

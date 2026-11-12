@@ -873,6 +873,32 @@ def shared_dossier(v4_template: str, psalm_number: int, psalm_text: str, macro_t
     return head
 
 
+# Session 414: the author's special instruction for one guide (data/special_instructions/), the
+# forest writer's equivalent of MasterEditorSI's SPECIAL AUTHOR DIRECTIVE. The forest writer sends
+# only the INPUTS block, so the SI section that MASTER_WRITER_PROMPT_SI puts above `## YOUR INPUTS`
+# would never arrive; it goes INTO the block instead, last, in the writer-only tail (the dossier
+# head that synthesis discovery caches is unchanged). Both calls see it: call 2 replays turn 1.
+SPECIAL_INSTRUCTION_HEADING = "### THE AUTHOR'S SPECIAL INSTRUCTION FOR THIS GUIDE"
+SPECIAL_INSTRUCTION_NOTE = (
+    "The supervising author wrote this for this guide alone. Where it asks for something the "
+    "instructions after these inputs do not, follow it; where the two conflict, it wins. The "
+    "guide's standards of accuracy, evidence and clear writing still apply to everything it asks for.")
+
+
+def with_special_instruction(inputs: str, instruction: Optional[str]) -> str:
+    """The INPUTS block with the author's instruction as its last input (unchanged when empty).
+    It goes before the block's closing `---` separator, after everything a split_inputs head holds."""
+    text = (instruction or "").strip()
+    if not text:
+        return inputs
+    block = f"{SPECIAL_INSTRUCTION_HEADING}\n{SPECIAL_INSTRUCTION_NOTE}\n\n{text}\n\n"
+    body = inputs.rstrip()
+    if body.endswith("---"):
+        trailer = inputs[len(body) - 3:]
+        return body[:-3].rstrip() + "\n\n" + block + trailer
+    return inputs.rstrip() + "\n\n" + block
+
+
 def first_turn(inputs: str, essay_instr: str) -> List[Dict]:
     """The shared first user turn; the cache breakpoint sits on its last block. Session 388:
     a second breakpoint closes the dossier head that synthesis discovery may already have

@@ -431,6 +431,55 @@ def test_writer_mode_is_validated(monkeypatch):
         MasterEditor(main_model="claude-opus-5-5", writer_mode="one-call")
 
 
+def _inputs_for_77(observations="OBS"):
+    from src.agents.master_editor import MASTER_WRITER_PROMPT_V4
+    psalm_text = "".join(f"### Verse {n}\n**Hebrew:** א\n**English:** e\n\n" for n in (1, 2, 3))
+    return MASTER_WRITER_PROMPT_V4.format(
+        psalm_number=77, psalm_text=psalm_text, macro_analysis="M", micro_analysis="m",
+        research_bundle="### 77:2 — Rashi\nx\n", phonetic_section="P", curated_insights="I",
+        cross_verse_observations=observations)
+
+
+def test_special_instruction_is_the_last_input_and_leaves_the_shared_head_alone():
+    """Session 414: the instruction goes into the writer-only tail, after the observations and before
+    the block's closing separator; the dossier head synthesis discovery caches is byte-identical."""
+    inputs = fw.extract_inputs_block(_inputs_for_77())
+    assert fw.with_special_instruction(inputs, None) == inputs
+    assert fw.with_special_instruction(inputs, "  \n") == inputs
+    out = fw.with_special_instruction(inputs, "Read it through Abraham.\n")
+    assert fw.split_inputs(out)[0] == fw.split_inputs(inputs)[0]
+    assert out.index("OBS") < out.index(fw.SPECIAL_INSTRUCTION_HEADING) < out.index("Read it through Abraham.")
+    assert out.rstrip().endswith("---") and out.endswith(inputs[len(inputs.rstrip()):])
+    assert fw.psalm_verse_numbers(out) == [1, 2, 3] and fw.commentator_names(out) == ["Rashi"]
+
+
+def test_both_forest_calls_carry_the_special_instruction(tmp_path, monkeypatch):
+    import src.utils.debug_paths as dp
+    from src.agents.master_editor import MasterEditor
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "output" / "debug").mkdir(parents=True)
+    monkeypatch.setattr(dp, "OUTPUT_ROOT", tmp_path / "output")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    ed = MasterEditor(main_model="claude-opus-5-5", cost_tracker=CostTracker(),
+                      special_instruction="THE ABRAHAM READING")
+    usage = dict(input_tokens=10, output_tokens=5, cache_creation_input_tokens=0, cache_read_input_tokens=0)
+    fake = _FakeClient([_msg("### INTRODUCTION ESSAY\n\nThe essay.", "t1", usage), _msg(GOOD_REST, "t2", usage)])
+    ed.anthropic_client = fake
+    ed._call_forest_writer("claude-opus-5-5", _inputs_for_77(), 77, "master_writer_v4")
+    c1, c2 = fake.calls
+    first = json.dumps(c1["messages"][0], ensure_ascii=False)
+    assert "THE ABRAHAM READING" in first and c2["messages"][0] == c1["messages"][0]
+    assert "THE ABRAHAM READING" not in c1["messages"][0]["content"][0]["text"], "not in the cached head"
+
+
+def test_a_special_instruction_needs_the_forest_writer(monkeypatch):
+    from src.agents.master_editor import MasterEditor
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    with pytest.raises(ValueError, match="forest writer"):
+        MasterEditor(main_model="claude-opus-5-5", writer_mode="v4", special_instruction="x")
+
+
 def test_opus_defaults_are_opus_5_5():
     from src.agents.macro_analyst import MacroAnalyst
     from src.agents.synthesis_discovery import DEFAULT_MODEL

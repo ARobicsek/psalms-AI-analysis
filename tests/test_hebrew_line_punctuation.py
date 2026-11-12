@@ -247,3 +247,19 @@ def test_bold_letters_inside_words_neither_lift_a_short_line_nor_unbalance_a_lon
     long_line = ("the first letters—**א**ַשְׁרֵי הָאִישׁ אֲשֶׁר לֹא הָלַךְ בַּעֲצַת **ר**ְשָׁעִים—spell it")
     before, hebrew, after = gen._split_long_hebrew_block(long_line)
     assert before == "the first letters—" and hebrew.startswith("**א**") and hebrew.count("**") % 2 == 0
+
+
+def test_a_split_divine_name_is_inside_its_word_not_a_break_in_the_quotation():
+    """S415, Ps 86: the U+2011 that splits a converted name (אֲדֹ‑נָי) matched neither a letter nor a
+    separator, so the quotation was lifted up to אֲדֹ and the rest (‑נָי טוֹב…) lifted again as a
+    second block, the hyphen printed at its far end."""
+    gen = DocumentGenerator.__new__(DocumentGenerator)
+    s = ('rests his case on who God is: כִּי־אַתָּה אֲדֹ‑נָי טוֹב וְסַלָּח, וְרַב־חֶסֶד לְכׇל־קֹרְאֶיךָ. '
+         '"For You, Lord, are good." Every')
+    before, hebrew, after = gen._split_long_hebrew_block(s)
+    assert before == "rests his case on who God is:"
+    assert hebrew == 'כִּי־אַתָּה אֲדֹ‑נָי טוֹב וְסַלָּח, וְרַב־חֶסֶד לְכׇל־קֹרְאֶיךָ.'
+    assert after.startswith('"For You')
+    # the split name at the very end of the quotation stays with it too
+    end = 'the Ark opens: אֵין כָּמוֹךָ בָאֱלֹקִים אֲדֹנָי וְאֵין כְּמַעֲשֶׂיךָ אֲדֹ‑נָי. "None"'
+    assert gen._split_long_hebrew_block(end)[1].endswith('אֲדֹ‑נָי.')
