@@ -458,6 +458,19 @@ PRICING = {
         "cache_write": 0.0,  # Google bills caching by storage-time, not a write multiplier
         "cache_write_1h": 0.00,
     },
+    # Gemini 4 Neon (Google; Session 417, released 2026-11-18). $3.00 / $15.00 (output incl.
+    # thinking), cached input $0.15 (5%), per launch reports read 2026-11-20 (aiweekly.co,
+    # aimlapi.com); NOT yet confirmed on Google's own pricing page -- re-check it. 65,536-token
+    # output cap (models.list). Callers: the writer + revision in the S417 Neon A/B arm, and
+    # `refusal_fallback` (an Opus 5.5 refusal in macro / synthesis discovery / echoes v3).
+    "gemini-4-neon": {
+        "input": 3.00,
+        "output": 15.00,
+        "thinking": 15.00,
+        "cache_read": 0.15,  # 5% of input
+        "cache_write": 0.0,  # Google bills caching by storage-time, not a write multiplier
+        "cache_write_1h": 0.00,
+    },
 }
 
 

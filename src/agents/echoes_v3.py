@@ -1370,10 +1370,21 @@ class EchoesV3Agent:
     # -- model calls ------------------------------------------------------------
     def _call(self, stage: str, model: str, prompt: str, schema: Dict, effort: str = "high") -> Tuple[Dict, str]:
         """One JSON-returning call on any of the three vendors. Returns (json, thinking)."""
+        from src.utils import refusal_fallback as rf
         last = None
         for attempt in range(3):
             t0 = time.time()
             try:
+                if model.startswith("claude-"):
+                    try:
+                        return self._call_claude(stage, model, prompt, t0)
+                    except rf.ClaudeRefusal:
+                        # Session 417: never re-ask the refusing model; re-ask the fallback once
+                        # (it then goes through this loop's own retries as a Gemini call).
+                        rf.announce(self.logger, f"echoes {stage}", model)
+                        self._log(f"  {stage} [{model}] REFUSED; re-asking {rf.FALLBACK_MODEL}")
+                        model, effort = rf.FALLBACK_MODEL, rf.FALLBACK_THINKING
+                        t0 = time.time()
                 if model.startswith("claude-"):
                     return self._call_claude(stage, model, prompt, t0)
                 if model.startswith("gpt-"):
@@ -1407,6 +1418,9 @@ class EchoesV3Agent:
                         cache_write=getattr(u, "cache_creation_input_tokens", 0) or 0,
                         output=u.output_tokens or 0)
         self._log(f"  {stage} [{model}] {sc.seconds:.0f}s ${sc.usd:.3f} out={sc.output:,} stop={final.stop_reason}")
+        if final.stop_reason == "refusal":
+            from src.utils.refusal_fallback import ClaudeRefusal
+            raise ClaudeRefusal(f"{stage} [{model}] stop_reason=refusal")
         if final.stop_reason == "max_tokens":
             raise RuntimeError("output cut off at max_tokens")
         return extract_json(text), "".join(thinking)

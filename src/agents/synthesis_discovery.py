@@ -674,6 +674,21 @@ class SynthesisDiscoveryAgent:
                 if final.stop_reason not in ("end_turn", None):
                     self.logger.warning(f"[{tag}] stop_reason={final.stop_reason} "
                                         f"stop_details={getattr(final, 'stop_details', None)}")
+                if final.stop_reason == "refusal":
+                    # Session 417: re-ask the fallback once with the same text (never the same
+                    # model). No keep-alive: the fallback is not on the Anthropic cache.
+                    from src.utils import refusal_fallback as rf
+                    if warm is not None:
+                        warm.join(timeout=60)
+                    rf.announce(self.logger, tag, self.model, self.cost_tracker)
+                    fb_text, fb_thinking, fb = rf.generate_text(
+                        rf.prompt_text(content), cost_tracker=self.cost_tracker, logger=self.logger, tag=tag)
+                    self.fallback_model = rf.FALLBACK_MODEL
+                    usage = {"input": usage["input"] + fb["input"],
+                             "cache_read": usage["cache_read"] + fb["cache_read"],
+                             "cache_write": usage["cache_write"],
+                             "output": usage["output"] + fb["output"] + fb["thinking"]}
+                    return fb_text, usage, len(fb_thinking)
                 if final.stop_reason == "max_tokens":
                     self.logger.error(
                         f"[{tag}] OUTPUT CUT OFF at max_tokens={stream_kwargs['max_tokens']:,}: "

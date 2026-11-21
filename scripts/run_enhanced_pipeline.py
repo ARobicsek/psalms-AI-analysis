@@ -559,12 +559,14 @@ def run_enhanced_pipeline(
         # Append model_used to the JSON for persistence across pipeline resumes
         with open(macro_file, 'r', encoding='utf-8') as f:
             macro_json = json.load(f)
-        macro_json['model_used'] = macro_analyst.model
+        # Session 417: a refusal re-asked of the fallback model is recorded as that model
+        macro_used = getattr(macro_analyst, "fallback_model", None) or macro_analyst.model
+        macro_json['model_used'] = macro_used
         with open(macro_file, 'w', encoding='utf-8') as f:
             json.dump(macro_json, f, ensure_ascii=False, indent=2)
         
         tracker.track_step_output("macro_analysis", macro_analysis.to_markdown())
-        tracker.track_model_for_step("macro_analysis", macro_analyst.model)
+        tracker.track_model_for_step("macro_analysis", macro_used)
         time.sleep(delay_between_steps)
     else:
         logger.info("[STEP 1] Skipping macro analysis")
@@ -1480,7 +1482,7 @@ if __name__ == "__main__":
     # with no model given falls back to Opus 5.5 (the one-call prompt has no Gemini path).
     parser.add_argument("--master-editor-model", type=str, default=None,
                        choices=["claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
-                                "gemini-4-argon"],
+                                "gemini-4-argon", "gemini-4-neon"],   # S417: Neon A/B arm
                        help="Model for Master Writer (default: gemini-4-argon since S407, which also does the "
                             "post-fact-check revision; claude-opus-5-5 for --writer-prompt v4). "
                             "claude-opus-5-5 = the S387-S406 production writer")

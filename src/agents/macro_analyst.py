@@ -391,6 +391,16 @@ class MacroAnalyst:
                         )
                     
                     stop_reason = getattr(final_message, 'stop_reason', None)
+                    if stop_reason == 'refusal':
+                        # Session 417: Ps 88 is declined by Opus 5.5's output classifier every
+                        # time (stop_details null). Re-ask the fallback once; never the same model.
+                        from src.utils import refusal_fallback as rf
+                        rf.announce(self.logger, "Macro Analyst", self.model, self.cost_tracker)
+                        response_text, thinking_text, _ = rf.generate_text(
+                            prompt, cost_tracker=self.cost_tracker, logger=self.logger,
+                            tag=f"MACRO psalm {psalm_number}")
+                        self.fallback_model = rf.FALLBACK_MODEL
+                        stop_reason = 'end_turn'
 
                 self.logger.info("API call successful")
                 self.logger.info(f"Thinking collected: {len(thinking_text)} chars")

@@ -170,6 +170,7 @@ CACHE_READ_MULTIPLIER_EXCEPTIONS = {
     "claude-fable-5-1": 0.025,
     "claude-opus-5-5": 0.05,
     "gemini-4-argon": 0.05,
+    "gemini-4-neon": 0.05,   # S417: $0.15 cached on $3.00 input (launch reports)
 }
 
 

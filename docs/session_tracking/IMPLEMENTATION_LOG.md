@@ -9,6 +9,22 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 417 (2026-11-21): Ps 88 run; Opus 5.5 refused the macro call, so a refusal now falls back to Gemini 4 Neon; an Argon vs Neon writer A/B, which Argon won ($8.78 + $3.25 arm B + ~$1 probes)
+
+**The ask.** The author: "please run and keep an eye on ps 88"; then, after the refusal, "can we try Neon high thinking as a fallback?" and "can we make this an A/B test of our current pipeline vs a pipeline using Gemini Neon (high thinking) for all the writer steps?" (scope: writer + revision); "pls have a look at the neon macro agent output"; "please print both when they are done". Record: `archive/psalm_88_S417_run/README.md` (logs local only).
+
+**The refusal.** The first run stopped at macro: Opus 5.5 returned `stop_reason == "refusal"` after 20 s, no text, `stop_details`/`diagnostics` null. Probes (`probe_macro.py`, `probe_refusal_parts.py`): the full macro prompt refused 3 of 3 on Ps 88, after 1.3K–3.4K tokens of thinking; Ps 87's passed; Ps 88 without the RAG context (the LXX) passed; a plain "analyse Ps 88" passed; Opus 5, Sonnet 5.5 and Fable 5.2 all passed the full prompt. So an output-side classifier is tripped by the whole (the death language in Hebrew and Greek), with no category given. In the real run only macro refused: echoes, the liturgy librarian and SD passed on Opus 5.5.
+
+**Built: `src/utils/refusal_fallback.py`.** A refusal (and only a refusal) in `MacroAnalyst`, `SynthesisDiscoveryAgent._stream_call` or `EchoesV3Agent._call` re-asks `gemini-4-neon` at thinking `high`, once, with the same prompt text (streamed, 1,800 s timeout, MAX_TOKENS raised). It is never the refusing model, and it logs a WARNING plus a cost-tracker event. Also: a `gemini-4-neon` price row ($3/$15, cache read $0.15, from launch reports, to re-check on Google's page; its 0.05x cache rate is in `test_prompt_caching.CACHE_READ_MULTIPLIER_EXCEPTIONS`); `--master-editor-model gemini-4-neon`; macro's `model_used` / methods line records the fallback. NOT done: SD's methods line (the agent is built inside `run_synthesis_discovery`). **601 tests pass** (+4, `tests/test_refusal_fallback.py`).
+
+**Neon's macro output** had the same keys and shape as Opus 5.5's on Pss 84–87 (thesis 555 chars, 6 sections, 11 devices, 9 questions); context and notes were ~40% shorter; a dozen facts spot-checked were all correct.
+
+**Arm A** (all defaults, `output/psalm_88/`, $8.78): echoes $1.37 (~32 min under flex 429s again), bundle 320K, no Rashi warning (the S416 fix held), SD $2.00, Argon writer $1.28 (the essay-edit cache MISSED, $0.46), fact check 330 claims / **35 contradicted (10.6/100)**, revision 35/35 (P50 rejected by the block-quote guard), copy editor 17 changes. Essay 3,607 → 3,040 words; 27 pp. **Arm B** (A's upstream files, `--master-editor-model gemini-4-neon`, `archive/psalm_88_S417_run/B/`, $3.25): 52.6K writer output tokens vs 63.8K, edit-turn cache hit, fact check 255 / **20 (7.8/100)**, revision 20/20; essay 3,126 → 2,480 words; 21 pp. Writer + revision: A $1.68 today and about $3.36 at Argon's December price; B $1.74. Both copied to `Documents/Psalm study guide/Psalm 88 - A test (Gemini 4 Argon)` / `- B test (Gemini 4 Neon)` (.docx + .pdf) and printed on the Epson. A's printed methods page names Opus 5.5 for macro (the runner was loaded before that fix; files corrected and re-rendered at $0).
+
+**The verdict.** The author "strongly preferred A ... much more engaging and resonant ... its explanations were much more clear to me". I had called B the clearer, from its length and density; that was wrong (see memory: clarity means walking through each step). **Kept as is**: Argon is the writer; Neon is only the refusal fallback.
+
+---
+
 ## Session 416 (2026-11-12): Ps 87 run and supervised; the S415 fixes pass their first live run; Rashi's pin accepts Sefaria's renames ($5.95)
 
 **The ask.** The author: "please run ps 87 and keep an eye on it"; then "make the fix you suggested then do wrap up". Record: `archive/psalm_87_S416_run/README.md` (log `run.log` there, local only).
