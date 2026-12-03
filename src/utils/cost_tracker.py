@@ -450,6 +450,8 @@ PRICING = {
     # context caching $0.20 (5% of input, implicit caching only). No separate tier for
     # prompts over 200k tokens. THIS ROW IS THE DECEMBER PRICE; the launch price is an
     # INTRO_PRICING override below. Caller: the forest writer, when it is given this model.
+    # Session 418 (2026-12-02): the launch price expired; $4/$20, cache read $0.20 re-checked
+    # against current reports of Google's page. The override is removed: this row now applies.
     "gemini-4-argon": {
         "input": 4.00,
         "output": 20.00,
@@ -459,8 +461,8 @@ PRICING = {
         "cache_write_1h": 0.00,
     },
     # Gemini 4 Neon (Google; Session 417, released 2026-11-18). $3.00 / $15.00 (output incl.
-    # thinking), cached input $0.15 (5%), per launch reports read 2026-11-20 (aiweekly.co,
-    # aimlapi.com); NOT yet confirmed on Google's own pricing page -- re-check it. 65,536-token
+    # thinking), cached input $0.15 (5%), per launch reports read 2026-11-20; confirmed
+    # 2026-12-02 in Google's launch post ("Introducing Gemini 4 Neon", blog.google). 65,536-token
     # output cap (models.list). Callers: the writer + revision in the S417 Neon A/B arm, and
     # `refusal_fallback` (an Opus 5.5 refusal in macro / synthesis discovery / echoes v3).
     "gemini-4-neon": {
@@ -493,12 +495,8 @@ INTRO_PRICING = {
         "through": date(2026, 12, 31),
         "rates": {"input": 0.75, "output": 3.75, "thinking": 3.75, "cache_read": 0.075},
     },
-    # Gemini 4 Argon (Session 405): the launch price "through Nov 30, 2026", per Google's page
-    # read 2026-10-14. When it expires, RE-CHECK the durable row.
-    "gemini-4-argon": {
-        "through": date(2026, 11, 30),
-        "rates": {"input": 2.00, "output": 10.00, "thinking": 10.00, "cache_read": 0.10},
-    },
+    # (Session 418: Gemini 4 Argon's launch price, $2/$10 "through Nov 30, 2026", expired; the
+    # durable row, $4/$20 with cache read $0.20, was re-checked 2026-12-02 and stands.)
     # (Session 388: the gpt-6-sol entry that stood here from S384 was a mix-up with
     # GPT-5.6 Sol's promotion; $2/$10 is gpt-6-sol's standard price -- see its row.)
     # WAS EMPTY from Session 382 until Session 384, and that emptiness was a finding.

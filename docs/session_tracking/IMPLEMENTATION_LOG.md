@@ -9,6 +9,18 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 418 (2026-11-26, wrap-up 2026-12-02): Ps 89 run and supervised (53 verses, no chunking needed); Argon's launch price expired ($12.99)
+
+**The ask.** The author: "pls run and supervise ps 89"; then "the output looks fine. is there any end of session documentation/commit/push to do here?" Record: `archive/psalm_89_S418_run/README.md` (log local only).
+
+**Run.** `python scripts/run_enhanced_pipeline.py 89`, all defaults, exit 0, **$12.99** (Ps 78, 72 v: $15.31): cleanup $0.08, macro $0.34 (Opus 5.5, no refusal; 14 sections, 20 devices, 12 questions), echoes $1.49 (62 entries; ~20 min, no flex 429s), micro + bundle $3.13 (reception 39 of 504; trimmed bundle 476,594 chars, the largest yet), SD $2.94 (Opus 5.5, in 351K / out 77K, 13 min, no refusal), Argon writer $1.24 (essay $0.63, edit $0.12, verses $0.49), citations $0.11 (0 kept), repeat check 0.8¢ (53 works, 1 repeat: the Christian Legal Fellowship coat of arms from Ps 72, cut by the copy editor), fact check $2.31 (**560 claims, 48 contradicted = 8.6/100**, the lowest Argon-era rate), revision $0.63 (48/48 in 36 paragraphs; the guard dropped repeated block quotes from P144/145/150, all three fixes landed), copy editor $0.71 (10 changes). Essay 3,283 → 3,123 (edit turn cut only 4%; Ps 88 16%) → 3,032 words: a Mozart opening (the 1775 Munich offertory on 89:2) and three `####` sections, one argument. 53 verses in 38 notes (grouped runs). `Documents/Psalm study guide/Psalm 89.docx` (+ PDF, 40 pp).
+
+**Watch items.** (1) Micro unchunked on a long psalm: 241 chars/verse commentary (Ps 78 171), 3 of 53 verses with no figurative entry (Ps 78: 27 of 72), lexical notes shorter (247 chars vs 300–530 on short psalms): chunking not needed here. (2) Argon's 65,536 cap: the verse call used 44,254 (68%); the verse call is not chunked, so Pss 104–107 and 119 may not fit. (3) No refusal; no Rashi warning.
+
+**Argon's price.** At the wrap-up `test_no_model_is_on_expired_introductory_pricing` failed as designed: the $2/$10 launch price ended 2026-11-30. The durable row ($4/$20, cache read $0.20) was re-checked and stands; the `INTRO_PRICING` entry is removed (`cost_tracker.py`). Neon's $3/$15 confirmed in Google's launch post. **601 tests pass.**
+
+---
+
 ## Session 417 (2026-11-21): Ps 88 run; Opus 5.5 refused the macro call, so a refusal now falls back to Gemini 4 Neon; an Argon vs Neon writer A/B, which Argon won ($8.78 + $3.25 arm B + ~$1 probes)
 
 **The ask.** The author: "please run and keep an eye on ps 88"; then, after the refusal, "can we try Neon high thinking as a fallback?" and "can we make this an A/B test of our current pipeline vs a pipeline using Gemini Neon (high thinking) for all the writer steps?" (scope: writer + revision); "pls have a look at the neon macro agent output"; "please print both when they are done". Record: `archive/psalm_88_S417_run/README.md` (logs local only).
