@@ -356,6 +356,18 @@ PRICING = {
         "cache_write": 2.50,  # 1.25x input (GPT-5.6+), Session 388
         "cache_write_1h": 2.50,  # OpenAI has no separate long-retention write rate
     },
+    # GPT-6.2 Sol (OpenAI; Session 419, the Ps 81 essay A/B). $2.00 / $10.00 per aggregator
+    # reports read 2026-12-03 (devtk.ai, tokencost.app; OpenAI's own page not read); cache read
+    # and write taken from gpt-6-sol's row (aggregators say $0.10 cached: this row may
+    # over-state cached input). Long-context tier (>= 272K input: $4 / $15) NOT encoded.
+    "gpt-6.2-sol": {
+        "input": 2.00,
+        "output": 10.00,
+        "thinking": 10.00,
+        "cache_read": 0.20,
+        "cache_write": 2.50,  # 1.25x input (GPT-5.6+)
+        "cache_write_1h": 2.50,
+    },
     # GPT-6 Luna (OpenAI). Session 386: added for the fact checker's cost work. Verified
     # on OpenAI's pricing page 2026-09-28 as STANDARD pricing (no promo note): $0.10
     # input / $0.01 cached / $0.50 output; long-context tier $0.20 / $0.02 / $0.75 NOT
@@ -456,6 +468,30 @@ PRICING = {
         "input": 4.00,
         "output": 20.00,
         "thinking": 20.00,  # "Output price (including thinking tokens)"
+        "cache_read": 0.20,  # 5% of input
+        "cache_write": 0.0,  # Google bills caching by storage-time, not a write multiplier
+        "cache_write_1h": 0.00,
+    },
+    # GLM-5.4 (Z.ai; Session 419). docs.z.ai/guides/overview/pricing, read 2026-12-04: input
+    # $1.4, cached input $0.26 ("Cached Input Storage: Limited-time Free"), output $4.4 (thinking is
+    # output). OpenAI-compatible chat completions at https://api.z.ai/api/paas/v4/, key ZAI_API_KEY.
+    # Caller: the S419 essay A/B (Ps 81) only.
+    "glm-5.4": {
+        "input": 1.40,
+        "output": 4.40,
+        "thinking": 4.40,
+        "cache_read": 0.26,  # 18.6% of input
+        "cache_write": 0.0,  # no write charge; storage "limited-time free"
+        "cache_write_1h": 0.00,
+    },
+    # Gemini 4 Carbon (Google; Session 419). Google's deprecation email (2026-12-02): Argon
+    # redirects to Carbon on 2026-12-15, "billed at Gemini 4 Carbon rates", which "match
+    # gemini-4-argon across all pricing tiers" ($4 / $20 incl. thinking, implicit cache $0.20).
+    # It "can spend more tokens per turn" than Argon. Caller: the S419 essay A/B (Ps 81).
+    "gemini-4-carbon": {
+        "input": 4.00,
+        "output": 20.00,
+        "thinking": 20.00,
         "cache_read": 0.20,  # 5% of input
         "cache_write": 0.0,  # Google bills caching by storage-time, not a write multiplier
         "cache_write_1h": 0.00,

@@ -58,7 +58,7 @@ def test_anthropic_multipliers_are_1_25x_and_2x():
 # the standard, uncached input-token rate" for GPT-5.6 and later; earlier models carry
 # "no additional cache-write charge". A GPT-5.6+ row with cache_write 0 under-reports
 # nearly every first-sight input token by 20% (a live probe: 7,466 of 7,469 were writes).
-OPENAI_MODELS_BILLING_CACHE_WRITES = ("gpt-5.6-terra", "gpt-6-sol", "gpt-6-luna")
+OPENAI_MODELS_BILLING_CACHE_WRITES = ("gpt-5.6-terra", "gpt-6-sol", "gpt-6.2-sol", "gpt-6-luna")
 
 
 def test_openai_5_6_plus_rows_bill_cache_writes_older_rows_do_not():
@@ -171,6 +171,8 @@ CACHE_READ_MULTIPLIER_EXCEPTIONS = {
     "claude-opus-5-5": 0.05,
     "gemini-4-argon": 0.05,
     "gemini-4-neon": 0.05,   # S417: $0.15 cached on $3.00 input (launch reports)
+    "gemini-4-carbon": 0.05,  # S419: "matches gemini-4-argon across all pricing tiers"
+    "glm-5.4": 0.26 / 1.40,   # S419: Z.ai's pricing page, $0.26 cached on $1.40 input
 }
 
 
