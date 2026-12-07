@@ -384,3 +384,88 @@ def test_the_writer_prompts_no_longer_point_at_a_register():
     for text in (fw.ESSAY_INSTRUCTIONS, fw.VERSE_INSTRUCTIONS):
         assert "already-used list" not in text and "which ends that section" not in text
         assert "once the guide is written" in text
+
+
+# ---------------------------------------------------------------------------------- Session 422
+from src.agents.echoes_v3 import (EchoesV3Agent, needs_hebrew_original, sefaria_api_url,  # noqa: E402
+                                  sefaria_lines, RETRIEVE_LIT_PROMPT)
+
+
+def test_sefaria_pages_are_read_through_the_api_and_other_sites_are_not():
+    assert sefaria_api_url("https://www.sefaria.org/Ketubot.75a.14?lang=bi") == \
+        "https://www.sefaria.org/api/v3/texts/Ketubot.75a.14?version=hebrew&version=english"
+    assert sefaria_api_url("https://www.sefaria.org/Sheet.116016") == "https://www.sefaria.org/api/sheets/116016"
+    assert sefaria_api_url("https://voices.sefaria.org/sheets/333887?lang=he") == \
+        "https://www.sefaria.org/api/sheets/333887"
+    for u in ("https://www.sefaria.org/topics/zion", "https://www.sefaria.org/api/v3/texts/Psalms.87",
+              "https://benyehuda.org/read/1196", "https://notsefaria.org/Ketubot.75a"):
+        assert sefaria_api_url(u) is None
+
+
+def test_sefaria_answers_become_printed_lines_hebrew_first():
+    text = {"versions": [{"language": "en", "text": ["<b>But of Zion</b> it shall be said"]},
+                         {"language": "he", "text": [["וּלְצִיּוֹן יֵאָמַר", "אִישׁ וְאִישׁ<br>יֻלַּד בָּהּ"]]}]}
+    assert sefaria_lines(text) == ["וּלְצִיּוֹן יֵאָמַר", "אִישׁ וְאִישׁ", "יֻלַּד בָּהּ", "",
+                                   "But of Zion it shall be said", ""]
+    sheet = {"sources": [{"outsideText": "עלינו"}, {"ref": "Psalms 87:7", "text": {"he": "כָּל מַעְיָנַי בָּךְ",
+                                                                                 "en": "all my springs"}}]}
+    assert sefaria_lines(sheet) == ["עלינו", "", "כָּל מַעְיָנַי בָּךְ", "all my springs", ""]
+
+
+def test_only_hebrew_and_aramaic_texts_without_their_original_get_another_search():
+    def e(lang, first="", original=""):
+        return {"lane": "literature", "candidate": {"language": lang},
+                "retrieved": {"first_line": first, "original": original}}
+    assert needs_hebrew_original(e("Hebrew"))
+    assert needs_hebrew_original(e("Aramaic"))
+    assert needs_hebrew_original(e("", first="אולי רק ציפורי מסע"))
+    assert not needs_hebrew_original(e("Hebrew", original="אולי רק ציפורי מסע יודעות"))
+    assert not needs_hebrew_original(e("Yiddish", first="אַ דין־תּוֹרה"))   # English alone (S403)
+    assert not needs_hebrew_original(e("Greek"))
+    assert "benyehuda.org" in RETRIEVE_LIT_PROMPT and "chabad.org" in RETRIEVE_LIT_PROMPT
+
+
+def test_the_originals_search_adds_a_found_original_and_keeps_the_translation(monkeypatch):
+    agent = EchoesV3Agent()
+    goldberg = {"lane": "literature", "status": "translation_only", "candidate": {"language": "Hebrew",
+                "creator": "Leah Goldberg", "work": "Oren", "locus": "final two stanzas"},
+                "retrieved": {"found": True, "urls": [], "first_line": "אולי רק ציפורי מסע יודעות",
+                              "tr_first_line": "Perhaps only migrating birds know", "tr_last_line": "landscapes.",
+                              "translation": "Perhaps only migrating birds know", "translation_url": "https://t",
+                              "check_translation": "quote found on the page"}}
+    missed = {"lane": "literature", "status": "translation_only", "candidate": {"language": "Hebrew", "work": "X"},
+              "retrieved": {"found": True, "translation": "T", "check_translation": "quote found on the page"}}
+    english = {"lane": "literature", "status": "verified", "candidate": {"language": "English", "work": "Y"},
+               "retrieved": {"found": True, "original": "O", "check_main": "quote found on the page"}}
+    sent = {}
+
+    def fake_retrieve(psalm, lane, items):
+        sent["items"] = items
+        return [{"found": True, "urls": [{"url": "https://benyehuda.org/x", "role": "original"}],
+                 "first_line": "אולי רק ציפורי מסע יודעות"}, {"found": False}]
+
+    def fake_check(lane, got):
+        got[0].update(original="אולי רק ציפורי מסע יודעות", original_url="https://benyehuda.org/x",
+                      check_main="quote found on the page")
+        return {}
+
+    monkeypatch.setattr(agent, "_retrieve", fake_retrieve)
+    monkeypatch.setattr(agent, "_page_check", staticmethod(fake_check))
+    agent._find_originals(87, [goldberg, missed, english])
+    assert len(sent["items"]) == 2 and "ORIGINAL ONLY" in sent["items"][0]["retrieve"]
+    assert "Perhaps only migrating birds know" in sent["items"][0]["retrieve"]
+    g = goldberg["retrieved"]
+    assert goldberg["status"] == "verified" and g["original_url"] == "https://benyehuda.org/x"
+    assert g["translation"] == "Perhaps only migrating birds know" and g["translation_url"] == "https://t"
+    assert missed["status"] == "translation_only" and "original" not in missed["retrieved"]
+    assert english["status"] == "verified"
+
+
+def test_a_hebrew_poem_without_its_original_is_still_quoted_in_english():
+    from src.agents import writer_helper as wh, forest_writer as fw
+    instr = wh.glm_essay_instructions(fw.essay_instructions(87, "### 87:2 — Rashi\nx\n"))
+    assert "never leave a good poem out for want of its original" in instr
+    e = {"lane": "literature", "status": "translation_only", "verses": "87:7", "candidate": {"work": "Oren"},
+         "retrieved": {"found": True, "translation": "Perhaps only migrating birds know",
+                       "check_translation": "quote found on the page", "translation_url": "https://t"}}
+    assert "*(The original could not be retrieved: quote the translation alone.)*" in assemble_writer_dossier(87, [e])

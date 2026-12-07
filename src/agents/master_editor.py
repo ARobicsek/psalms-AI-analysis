@@ -1206,8 +1206,9 @@ class MasterEditor(MasterEditorV2):
         # Call model (inherited methods handle the actual API call)
         forest = getattr(self, "writer_mode", "forest") == "forest"
         # Session 405: a Gemini model runs the same two forest calls (_forest_gemini).
-        if model.lower().startswith("gemini-"):
-            if not forest:  # Session 407: never let a Gemini model fall into the GPT branch below
+        # Session 421: and so does GLM-5.4 (Z.ai), with Gemini 4 Carbon's helper notes between drafts.
+        if model.lower().startswith(("gemini-", "glm-")):
+            if not forest:  # Session 407: never let a Gemini (or GLM) model fall into the GPT branch below
                 raise ValueError(f"{model} runs only the forest writer; the one-call V4 writer needs "
                                  "a Claude model")
             return self._call_forest_writer(model, prompt, psalm_number, debug_prefix)
@@ -1380,6 +1381,54 @@ class MasterEditor(MasterEditorV2):
             time.sleep(30 * (attempt + 1))
         raise RuntimeError(f"forest writer {label}: all attempts failed: {last_err}")
 
+    def _forest_glm(self, base_kwargs: Dict, messages: List[Dict], label: str,
+                    keepalive_turn: Optional[List[Dict]] = None) -> Dict:
+        """Session 421: _forest_gemini's twin for GLM-5.4 (Z.ai; src/utils/glm_client.py). The same
+        Anthropic-shaped messages: a user turn's blocks are joined (Z.ai caches a repeated prefix by
+        itself, so no keep-alive); an assistant turn is an earlier GLM call's {"text", "reasoning"},
+        sent back unmodified (GLM-5.4 keeps its reasoning across turns). Reasoning is billed as output."""
+        import time
+
+        from src.utils import glm_client
+
+        msgs = glm_client.chat_messages(messages)
+        model = base_kwargs["model"]
+        last_err = None
+        for attempt in range(3):
+            try:
+                r = glm_client.stream(msgs, max_tokens=base_kwargs["max_tokens"], model=model)
+                u = {"input": r["usage"]["input"], "cache_write": 0, "cache_write_1h": 0,
+                     "cache_read": r["usage"]["cache_read"], "output": r["usage"]["output"]}
+                row = self._forest_record(model, label, u, r["seconds"], r["finish"])
+                if r["finish"] != "stop" or not r["text"].strip():
+                    raise RuntimeError(f"finish_reason={r['finish']}, text chars={len(r['text'])}")
+                self.logger.info(
+                    f"[forest] {label}: {row['seconds']}s, ${row['cost_usd']:.4f}; in {u['input']:,} + "
+                    f"cache read {u['cache_read']:,}; out {u['output']:,} "
+                    f"(reasoning {r['usage']['reasoning']:,})")
+                return {"text": r["text"], "thinking": r["thinking"],
+                        "content": {"text": r["text"], "reasoning": r["thinking"]}}
+            except Exception as e:
+                if "finish_reason=length" in str(e):
+                    raise  # the same prompt would be cut off again, at full price
+                last_err = e
+            self.logger.warning(f"[forest] {label}: attempt {attempt + 1} failed: {str(last_err)[:200]}")
+            time.sleep(30 * (attempt + 1))
+        raise RuntimeError(f"forest writer {label}: all attempts failed: {last_err}")
+
+    def _helper_notes(self, label: str, prompt: str, out_dir: Path, stem: str) -> str:
+        """Session 421: Gemini 4 Carbon reads one part of the guide cold and writes short notes
+        (src/agents/writer_helper.py). The prompt, notes and thinking are kept beside the outputs."""
+        from src.agents import writer_helper as wh
+        (out_dir / f"{stem}_{label}_prompt.txt").write_text(prompt, encoding="utf-8")
+        base = {"model": wh.HELPER_MODEL, "max_tokens": wh.HELPER_MAX_TOKENS, "thinking_level": wh.HELPER_THINKING}
+        res = self._forest_gemini(base, [{"role": "user", "content": [{"type": "text", "text": prompt}]}], label)
+        notes = res["text"].strip()
+        (out_dir / f"{stem}_{label}_notes.md").write_text(notes + "\n", encoding="utf-8")
+        (out_dir / f"{stem}_{label}_thinking.txt").write_text(res["thinking"] or "", encoding="utf-8")
+        self.logger.info(f"[forest] {label}: {len(notes.split()):,} words of notes")
+        return notes
+
     def _call_forest_writer(self, model: str, prompt: str, psalm_number: int, debug_prefix: str) -> Dict[str, str]:
         """Call 1 writes the essay; call 2, the next turn of the same conversation, writes
         the liturgical section and the verse commentary. See forest_writer.py.
@@ -1404,16 +1453,25 @@ class MasterEditor(MasterEditorV2):
         if getattr(self, "special_instruction", None):
             self.logger.info(f"[forest] the author's special instruction ({len(self.special_instruction):,} "
                              "chars) is the last block of the inputs")
+        from src.agents import writer_helper as wh
+
+        gemini = model.lower().startswith("gemini-")
+        # Session 421: GLM-5.4 writes; Gemini 4 Carbon reads the essay draft, then the verse draft,
+        # cold, and GLM edits each from its notes (writer_helper.py). Its essay asks for 2,200-2,600.
+        glm = model.lower().startswith("glm-")
         essay_instr = fw.essay_instructions(psalm_number, inputs)
+        if glm:
+            essay_instr = wh.glm_essay_instructions(essay_instr)
         verses = fw.psalm_verse_numbers(inputs)
         verse_instr = fw.verse_instructions(len(verses))
+        if glm:
+            verse_instr = wh.glm_verse_instructions(verse_instr)   # S422: the sound rule
         turn1 = fw.first_turn(inputs, essay_instr)
         self._forest_calls: List[Dict] = []
-        gemini = model.lower().startswith("gemini-")
         # Session 388: did synthesis discovery cache this exact dossier head? A mismatch costs
         # money only (this call writes the entry itself, as before S388), so say so loudly.
         sd_sha = getattr(self, "_shared_dossier_sha", None)
-        if sd_sha and not gemini:  # another vendor's writer cannot read Anthropic's cache
+        if sd_sha and not (gemini or glm):  # another vendor's writer cannot read Anthropic's cache
             head, _ = fw.split_inputs(inputs)
             if hashlib.sha256(head.encode("utf-8")).hexdigest() == sd_sha:
                 self.logger.info(f"[forest] dossier head ({len(head):,} chars) matches what synthesis "
@@ -1438,6 +1496,10 @@ class MasterEditor(MasterEditorV2):
             # thinking "high" as Opus runs at effort high.
             base = {"model": model, "max_tokens": 65536, "thinking_level": "high"}
             call = self._forest_gemini
+        elif glm:
+            from src.utils import glm_client
+            base = {"model": model, "max_tokens": glm_client.MAX_TOKENS}   # reasoning effort high (glm_client)
+            call = self._forest_glm
         else:
             base = {"model": model, "max_tokens": 128000, "thinking": adaptive_thinking(model)}
             apply_effort(base, model, self.logger)
@@ -1446,13 +1508,14 @@ class MasterEditor(MasterEditorV2):
         # Call 1: the essay (writes the cache entry on the first turn).
         turn1_hash = hashlib.sha256(json.dumps(turn1, ensure_ascii=False).encode("utf-8")).hexdigest()
         saved = out_dir / f"{stem}_forest_essay_call.json"
-        essay = saved_edit = None
+        essay = saved_edit = saved_edit_request = None
         if saved.exists():
             data = json.loads(saved.read_text(encoding="utf-8"))
             # Only an essay whose verse call never finished: a deliberate re-run of the
             # writer on the same inputs must get a new essay, not the old one.
             if data.get("turn1_sha256") == turn1_hash and not data.get("verse_call_done"):
                 essay, saved_edit = data["result"], data.get("edit")
+                saved_edit_request = data.get("edit_request")
                 self.logger.info(f"[forest] reusing the saved essay call ({saved.name}); "
                                  "call 2 will pay a fresh cache write")
         if essay is None:
@@ -1467,15 +1530,28 @@ class MasterEditor(MasterEditorV2):
             self.logger.warning(f"[forest] essay: {w}")
 
         def as_assistant(res: Dict) -> Dict:
-            return {"role": "assistant", "content": res["content"] if gemini else fw.replayable(res["content"])}
+            return {"role": "assistant",
+                    "content": res["content"] if (gemini or glm) else fw.replayable(res["content"])}
 
         history = [{"role": "user", "content": turn1}, as_assistant(essay)]
 
         # Session 405: one editing turn when the essay is well over length or its sentences run
         # long (fw.essay_edit_request); the verse call then sees the edited essay. Logged, and the
         # draft kept beside the outputs; an edit that breaks the essay's format is not used.
+        # Session 421: a GLM writer ALWAYS edits, from the helper's notes on its draft.
         essay_edit = None
-        edit_request = fw.essay_edit_request(essay["text"])
+        helper_psalm = wh.psalm_text(psalm_number) if glm else None
+        if glm:
+            if saved_edit is not None and saved_edit_request:
+                edit_request = saved_edit_request
+            else:
+                saved_edit = None
+                notes = self._helper_notes(
+                    "essay_helper", wh.essay_helper_prompt(psalm_number, helper_psalm, essay["text"], essay_instr),
+                    out_dir, stem)
+                edit_request = wh.essay_edit_request(notes, essay["text"])   # S422: + Greek check
+        else:
+            edit_request = fw.essay_edit_request(essay["text"])
         if edit_request:
             before = fw.essay_measures(essay["text"])
             self.logger.info(f"[forest] essay edit: {before['words']:,} words, "
@@ -1485,8 +1561,8 @@ class MasterEditor(MasterEditorV2):
             else:
                 edit_turn = {"role": "user", "content": [{"type": "text", "text": edit_request}]}
                 edited = call(base, history + [edit_turn], "essay_edit")
-                saved.write_text(json.dumps({"turn1_sha256": turn1_hash, "result": essay, "edit": edited},
-                                            ensure_ascii=False), encoding="utf-8")
+                saved.write_text(json.dumps({"turn1_sha256": turn1_hash, "result": essay, "edit": edited,
+                                             "edit_request": edit_request}, ensure_ascii=False), encoding="utf-8")
             if fw.check_essay(edited["text"]):
                 self.logger.error(f"[forest] essay edit broke the format ({fw.check_essay(edited['text'])}); "
                                   "keeping the draft")
@@ -1504,11 +1580,43 @@ class MasterEditor(MasterEditorV2):
         self.logger.info("[forest] call 2: liturgy and verse commentary ...")
         messages = history + [{"role": "user", "content": [{"type": "text", "text": verse_instr}]}]
         rest = call(base, messages, "verses")
-        saved.write_text(json.dumps({"turn1_sha256": turn1_hash, "result": essay, "verse_call_done": True},
-                                    ensure_ascii=False), encoding="utf-8")
         problems = fw.check_structure(rest["text"], verses)
         for p in problems:
             self.logger.error(f"[forest] verse call: {p}")
+
+        # Session 421: the helper reads the liturgical section + verse commentary (after the essay,
+        # as a reader would) and GLM edits them from its notes, as the next turn. The edit is used
+        # unless it breaks the structure in a way the draft did not.
+        verses_edit = None
+        if glm:
+            def words(t: str) -> int:
+                return len(re.sub(r"[֐-׿Ͱ-Ͽἀ-῿]+", " ", t).split())
+            notes = self._helper_notes(
+                "verses_helper", wh.verse_helper_prompt(psalm_number, helper_psalm, essay["text"], rest["text"],
+                                                        essay_instr + "\n\n" + verse_instr, len(verses)),
+                out_dir, stem)
+            edit_turn = {"role": "user", "content": [{"type": "text",
+                                                       "text": wh.verse_edit_request(notes, rest["text"])}]}
+            edited = call(base, messages + [as_assistant(rest), edit_turn], "verses_edit")
+            new_problems = [p for p in fw.check_structure(edited["text"], verses) if p not in problems]
+            if new_problems:
+                self.logger.error(f"[forest] verse edit broke the structure ({new_problems}); keeping the draft")
+            else:
+                (out_dir / f"{stem}_verses_draft_before_edit.md").write_text(rest["text"], encoding="utf-8")
+                before, after = wh.fixed_lines(rest["text"]), wh.fixed_lines(edited["text"])
+                changed = sum(a != b for a, b in zip(before, after)) + abs(len(before) - len(after))
+                if changed:
+                    self.logger.warning(f"[forest] verse edit changed {changed} Hebrew/translation line(s) "
+                                        "it was told to keep")
+                verses_edit = {"before_words": words(rest["text"]), "after_words": words(edited["text"]),
+                               "fixed_lines_changed": changed}
+                self.logger.info(f"[forest] verse edit: {verses_edit['before_words']:,} -> "
+                                 f"{verses_edit['after_words']:,} words")
+                rest = dict(edited, thinking="\n\n".join(t for t in (rest["thinking"], "Editing pass:",
+                                                                     edited["thinking"]) if t))
+                problems = fw.check_structure(rest["text"], verses)
+        saved.write_text(json.dumps({"turn1_sha256": turn1_hash, "result": essay, "verse_call_done": True},
+                                    ensure_ascii=False), encoding="utf-8")
 
         full = fw.assemble(essay["text"], rest["text"])
         Path(f"output/debug/{debug_prefix}_response_psalm_{psalm_number}.txt").write_text(full, encoding="utf-8")
@@ -1527,7 +1635,9 @@ class MasterEditor(MasterEditorV2):
             if not t:
                 self.logger.warning(f"[forest] no summarized thinking came back for the {key} call")
 
-        telemetry = {"model": model, "effort": base.get("thinking_level") or effort_for(model),
+        telemetry = {"model": model,
+                     "effort": base.get("thinking_level") or ("high" if glm else effort_for(model)),
+                     "helper": wh.HELPER_MODEL if glm else None, "verses_edit": verses_edit,
                      "calls": self._forest_calls,
                      "total_cost_usd": round(sum(c["cost_usd"] for c in self._forest_calls), 4),
                      "verses": len(verses), "essay_problems": essay_problems,

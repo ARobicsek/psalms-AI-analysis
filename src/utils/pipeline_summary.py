@@ -848,6 +848,13 @@ def reception_methods_lines(research_data: Dict[str, Any]) -> List[Tuple[str, st
     return lines
 
 
+# Session 421: the methods-page label for the GLM writer's cold-reading helper (writer_helper.py),
+# shared by the DOCX and the print-ready markdown. It sits right after the Master Writer line, so the
+# page reads in the order things happen: writer, helper, fact check, revision, copy editor.
+WRITER_HELPER_METHODS_LABEL = ("Cold Reader (reads the essay draft, then the liturgy and verse-commentary "
+                               "draft, as a lay reader would; the Master Writer edits each from its notes)")
+
+
 def echoes_methods_lines(model_usage: Dict[str, Any]) -> List[str]:
     """
     The methods page's echoes lines, as "**Label**: model" strings (Session 390).

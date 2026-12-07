@@ -1,0 +1,62 @@
+[
+  {
+    "label": "essay_helper_medium",
+    "model": "gemini-4-carbon",
+    "usage": {
+      "input": 5373,
+      "cache_write": 0,
+      "cache_write_1h": 0,
+      "cache_read": 0,
+      "output": 4264
+    },
+    "cost_usd": 0.1068,
+    "seconds": 66,
+    "stop_reason": "STOP",
+    "words": 1129
+  },
+  {
+    "label": "essay_helper_low",
+    "model": "gemini-4-carbon",
+    "usage": {
+      "input": 5373,
+      "cache_write": 0,
+      "cache_write_1h": 0,
+      "cache_read": 0,
+      "output": 1933
+    },
+    "cost_usd": 0.0602,
+    "seconds": 33,
+    "stop_reason": "STOP",
+    "words": 1314
+  },
+  {
+    "label": "verses_helper_medium",
+    "model": "gemini-4-carbon",
+    "usage": {
+      "input": 11187,
+      "cache_write": 0,
+      "cache_write_1h": 0,
+      "cache_read": 0,
+      "output": 2215
+    },
+    "cost_usd": 0.089,
+    "seconds": 38,
+    "stop_reason": "STOP",
+    "words": 1389
+  },
+  {
+    "label": "verses_helper_low",
+    "model": "gemini-4-carbon",
+    "usage": {
+      "input": 11187,
+      "cache_write": 0,
+      "cache_write_1h": 0,
+      "cache_read": 0,
+      "output": 2379
+    },
+    "cost_usd": 0.0923,
+    "seconds": 43,
+    "stop_reason": "STOP",
+    "words": 1514
+  }
+]

@@ -9,6 +9,79 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 422 (2026-12-07): GLM-5.4 + the Carbon cold reader becomes the default writer; the author's Ps 87 notes fixed in the GLM path; a second search for Hebrew poem originals; new Gemini deep-research skills (~$0.01)
+
+**The ask.** The author's notes on the S421 Ps 87 GLM guide: "the final product was good. let's switch over our production orchestration to the one we used for generating ps 87." Then: flag "quietly" (an LLM tic); is the lack of non-Hebrew poetry in the verse notes a coincidence; show Greek as Argon did (Greek, italic transliteration, English); discuss only real rhymes; the headings were "flat, inelegant, leaden", and the writer "obsesses" over their number (the author does not care if there are 2 or 5, only that they divide where the argument does); the thinking repeats itself; why is the Hebrew missing for poems the thinking mentions; and did our deep research find Gemini's list of works quoting כָּל־מַעְיָנַי בָּךְ (87:7). Second message: "let's fix the retrieval AND allow quotes from Hebrew poems even if we only have English"; edit the two Gemini skills (psalm-data-checker, psalm-research-v2) and save them as txt files to re-upload; "please don't extend the sefaria search. I generally don't want Kook-like sources/kabbalah."
+
+**Default writer** (`scripts/run_enhanced_pipeline.py`). The function default and the CLI fallback are `glm-5.4` (`--writer-prompt v4` still falls back to `claude-opus-5-5`). A glm-* model without `ZAI_API_KEY` is a `parser.error`, before anything is spent. Choosing `gemini-4-argon` on or after 2026-12-15 warns (it redirects to Carbon then); it stays selectable. `tests/test_forest_writer.py::test_the_default_writer_is_glm_5_4` (renamed) pins both and the key check.
+
+**The author's notes, in the GLM path** (`src/agents/writer_helper.py`). The approved texts were renamed `ESSAY_HELPER_PROMPT_S421`, `ESSAY_EDIT_REQUEST_S421`, `VERSE_HELPER_PROMPT_S421`, `VERSE_EDIT_REQUEST_S421` (still pinned byte for byte to the Ps 89 files); the live texts are `_apply(X_S421, S422_..._EDITS)`, and a test pins live = approved + edits.
+- **"quietly"**: the final Ps 87 guide had five (quietly ×3, "a quiet interpretation", "a quieter shock"). A tic bullet in both helper prompts and a $0 list (`TIC_PATTERNS`, `tic_rows`) handed to Carbon.
+- **Sound**: of Ps 87's four sound claims only tsiy-YŌN / ʿel-YŌN was real ("nearly rhymes", "share their final letter", כבד/דבר "share two letters in reverse order"); Ps 87 had no Sound Patterns section, so all four were GLM's own. Three layers: `SOUND_RULE` in the GLM essay and verse instructions (a true rhyme, a repeated word or root, a pun the meaning needs, or a Sound Patterns item; never shared letters or near-rhymes); `sound_list` ($0) gives Carbon every sound claim, which it says aloud and reports what it did not hear; both edit requests cut every sound claim the helper did not hear.
+- **Headings**: the count fixation came from two rules that disagreed ("at most three headings" in the essay instructions, "about three sections" in the edit request); the essay thinking raised the count four times. Now the GLM draft has no headings (`_HEADINGS_GLM`), the essay helper has a new part "## 5. Where it turns" (Keep is now part 6; "five parts" → "six parts"), and the edit divides where the argument turns, with no number and "do not deliberate over it"; titles are a few plain, concrete words, best from the poem's own words or images, not a slogan, paradox or abstract summary (Ps 87's: "A register in which no one moves", "The ledger turned upside down", "Springs, not deeds").
+- **Greek**: the S403 rule was there; GLM followed it for ἀρχόντων and skipped it for Μήτηρ Σιὼν ἐρεῖ ἄνθρωπος. `greek_without_roman()` lists any Greek run not followed by `(*…*)` at the end of both edit requests (`essay_edit_request(notes, draft)`, `verse_edit_request(notes, draft)`; `MasterEditor._call_forest_writer` passes the drafts).
+- New `glm_verse_instructions()` (the verse instructions get the sound rule and the Hebrew-poem line).
+
+**Looked into, not changed.** The thinking: the essay plan is written out about three times before drafting and again for the edit; part of it was the heading count (gone); the rest is cents on GLM. Non-Hebrew poetry in the verse notes: partly real. The dossier offered ten (Virgil, Cavafy, Hughes, Shakespeare…), but the echo target counts the whole guide, so the thinking counted six including the essay's two, called that fine, and chose rabbinic, Hebrew and science items; it also dropped Goldberg's "Oren" for want of its Hebrew. One psalm is not enough: watch Ps 90.
+
+**Missing Hebrew** (`src/agents/echoes_v3.py`). Over the Pss 77–89 dossiers, 23 of 68 Hebrew/Aramaic/Yiddish literature entries had no original: ~10 pages refused us (403: chabad.org, opensiddur, piyut.org.il, lyricstranslate, hebrewsongs; not circumvented), ~10 entries had no original URL at all, ~5 quotes were not found on the page. GLM then drops the poem (Hebrew sources need their Hebrew), where Argon had quoted it in English. Fixes:
+- `sefaria_api_url` / `sefaria_lines`: a Sefaria text or sheet URL (voices.sefaria.org included) is read through the API (`/api/v3/texts/<ref>?version=hebrew&version=english`, `/api/sheets/<id>`), Hebrew first; the site renders with JavaScript, so the HTML had almost nothing.
+- `WIKIMEDIA_UA`: wikisource / wikipedia / wikiquote return 429 to our browser-like UA and serve an honest one.
+- `RETRIEVE_LIT_PROMPT`: for Hebrew, Aramaic and Yiddish, look first at Sefaria, Ben-Yehuda, he.wikisource, daat.ac.il; the refusing sites are named as useless; a PDF that prints the text is acceptable when no HTML page does.
+- `needs_hebrew_original` + `EchoesV3Agent._find_originals`: `usable()` counts `translation_only` as usable, so the general retry never asked for the original. Now every Hebrew/Aramaic entry without its original (Yiddish excluded: English only, S403) gets one "ORIGINAL ONLY" locate with the translation's span and the URLs that failed; only a found original is merged (the translation is kept; `original_found_on_retry`), and the status is recomputed. Runs after the generic retry in `run_for_writer` and at the end of the retry/alternates step in `_finish`.
+- **Live test, Ps 87, $0.012**: both missing originals found and cut: Goldberg's "Oren" from levana.org.il, Ketubot 75a from he.wikisource. The Sefaria API read Ketubot 75a.
+- Still missing → the dossier note reads "*(The original could not be retrieved: quote the translation alone.)*" and the GLM instructions say so (`HEBREW_POEM_NO_ORIGINAL`: never leave a good poem out for want of its original). The author's exception to the always-Hebrew rule; memory `divine-names-and-hebrew-quotes` updated.
+
+**Gemini's 87:7 list.** We had none of it: the deep-research prompt left literary material to the echoes step, which proposes from memory and never searches who quoted a phrase word for word, and the Sefaria reception section follows links within the author's S391 scope (no Jewish Thought, no Kabbalah). Sefaria's full-text search confirms Rav Kook's *Shemonah Kevatzim* 8:46 (Gemini's quote matches) and also finds Likutei Moharan 49, Rabbeinu Bahya on Deut 11:12, Ibn Gabbai; Perek Shirah we already had through the liturgy. The Hassine piyyut and the Sharon Maor song were not confirmed (the "Hassine" text reads like a cento of 101:1 and 132:1). **The author: do not widen the Sefaria search; no Kook-like or kabbalistic sources** (memory `reception-source-scope`).
+
+**Gemini skills** (`docs/prompts_reference/gemini_skills/`, upload-ready txt with frontmatter; `deep_research_prompt.md` synced):
+- `psalm-research-v2.txt`: the literary-echoes line says the echoes step does not find poems and songs that quote the psalm's words; new **item 8**, poems and songs that QUOTE the psalm (searched in Hebrew for its quotable phrases: piyyut, Andalusian and modern Hebrew verse, Yiddish, niggunim, Israeli and Jewish songs, then famous hymns in other languages), each with the quoted lines in the original + English copied from a page [seen] with its URL, else left out; kabbalistic / mystical-philosophical prose (the Zohar, Rav Kook) and Talmud/midrash excluded. FORMAT: an item-8 quotation is always [seen].
+- `psalm-data-checker.txt`: the author's live text lacked "with the correction for every WRONG item" (the repo copy had it; the cleaner needs it): restored. New paragraph: a poem or song is CONFIRMED only with its lines quoted from a page with the URL; no page prints it, or the words differ → WRONG with "no page prints this text: delete the item" (so an unverifiable lyric is deleted by the cleaner rather than kept as [unconfirmed]).
+
+**Tests**: `tests/test_writer_helper.py` (pins on the `_S421` constants; live = approved + edits; no headings in the draft + the sound rule; the quiet/sound checks catch the Ps 87 cases; Greek goes to the edit turn; `test_the_glm_essay_asks_for_2200_to_2600_words` reverses all four GLM changes), `tests/test_echoes_v3.py` (Sefaria URL mapping, `sefaria_lines`, `needs_hebrew_original` + prompt sites, `_find_originals` merge, English-alone rule + dossier note). **622 tests pass.** Trap hit again: Python strings with `\\n` written through a Bash heredoc arrived as real newlines and broke `test_writer_helper.py`; fixed with the Edit tool.
+
+**Not yet run**: none of the S422 writer changes has had a paid GLM run; Ps 90 is the first (and the first psalm researched with the new skills, once the author re-uploads them).
+
+**Cost**: ~$0.01 (the Ps 87 original-only search).
+
+---
+
+## Session 421 (2026-12-05 to 2026-12-07): the GLM-5.4 + Carbon-helper recipe on Ps 89's essay; the author chose it going forward; built into `src/` behind `--master-editor-model glm-5.4`; first full guide on it (Ps 87) (~$5.10)
+
+**The ask.** "continue to the next phase of our GLM-carbon testing with the essay on ps 89". Then, after reading it: "this was quite good. let's plan to use this set of models and this workflow moving forward. pls make sure this orchestration is correctly captured in the methods section of the outpt. now let's do the liturgical section and the verses. let's do ps 87. as with the essay, let's do a GLM pass followed by carbon helping." Later: "I'd like the new carbon helper to also look for flat senteces in the liturgy and verse notes", and "can we get carbon to think less to reduce cost and time?"
+
+**Ps 89 essay** (`archive/psalm_89_S421_glm_helper/README.md`; S420 `helper3` recipe; a thin driver repoints the S419/S420 scripts' `PSALM`). GLM essay 2,451 words ($0.55, 352K tokens in). Carbon notes 1,285 words ($0.28). GLM edit 2,451 → 2,145 words, with a cache hit ($0.14). Fact check 45 claims, 2 contradicted (4.4/100; "four words" → three; the kinah "amended the singing"). Revision $0.01. **$1.33 in all.** The draft repeated the Ps 81 tic word for word ("First, the shape, because everything depends on its proportions"); the edit fixed it, "most astonishing restraint", the "Psalm 45" slip, and all three missed chances (perjury → mouths and lips; redistribution → servant/servants; the paraconsistency ending → sun, moon and the doubled Amen). It lost the Mishnah's reading of עִקְּבוֹת מְשִׁיחֶךָ. PDF: `Psalm 89 - Argon essay and GLM essay with Carbon helper.pdf` (Argon taken from `revised.md`, before the copy editor).
+
+**Built (production; the default writer is still Argon).**
+- `src/utils/glm_client.py`: the S419 client, which now returns usage and leaves billing to the caller, plus `chat_messages` (Anthropic-shaped forest messages → chat messages, `reasoning_content` replayed).
+- `src/agents/writer_helper.py`:
+  - the essay helper prompt and essay edit request, byte-identical to the approved Ps 89 texts (a test rebuilds the saved files);
+  - a new verse helper prompt + verse edit request on the same principles;
+  - the GLM essay length line (2,200–2,600);
+  - the $0 superlative and brief-echo lists;
+  - `fixed_lines` (each verse's Hebrew + translation lines, which the edit must keep).
+- `MasterEditor._forest_glm` (GLM's twin of `_forest_gemini`) and `_helper_notes` (Carbon; prompt, notes and thinking saved beside the outputs). `_call_forest_writer`, GLM branch: essay → Carbon notes → edit (always) → verse call → Carbon notes → verse edit. The verse edit is kept unless it adds structure problems; a warning fires if it changed a fixed line. All GLM turns are one conversation.
+- `WriterRevision._call_glm`.
+- Pipeline: `--master-editor-model glm-5.4`; GLM gets the same forest-only and revision rules as Gemini; model key `writer_helper`; stage name "master writer (forest: essay + helper notes + edit; verses + helper notes + edit)".
+- Methods page: `pipeline_summary.WRITER_HELPER_METHODS_LABEL`, "Cold Reader (reads the essay draft, then the liturgy and verse-commentary draft, as a lay reader would; the Master Writer edits each from its notes)", right after the Master Writer line in the DOCX and the print-ready markdown. Also a GLM appendix note and the editors' report's "Inside the writer" text.
+- Tests: `tests/test_writer_helper.py` (12). **613 tests pass.**
+
+**Ps 87 full guide** (`archive/psalm_87_S421_glm_run/README.md`). Side folder `output/_glm_ps87_S421/`, with research and synthesis discovery reused from S416; production `output/psalm_87/` unchanged. Exit 0, **$3.44**:
+- writer $2.20, of which Carbon at thinking high was $1.58 (37K thinking a read, 6–8 min);
+- fact check $0.61: **117 claims, 24 contradicted (20.5/100; S416 Argon 11.3/100)**, mostly commentator attributions and verse references;
+- GLM revision $0.17 (24/24 handled);
+- copy editor $0.40.
+
+The essay went 2,271 → 1,992 words in 3 sections; the verse section 3,056 → 3,002, with 0 fixed lines changed. The verse edit cleared the four "The introduction took up…" openings and most flagged absolutes. The methods page checked correct. PDF: `Psalm 87 - GLM-5.4 with Carbon helper.pdf` (19 pp.).
+
+**Changes after the run.** (1) The verse helper's part 4 is "Flat sentences and missed chances", over the liturgical section and the notes, capped at `max(3, n_verses // 4)`; the edit request names both. (2) Carbon's thinking `high` → **`medium`** (`helper_thinking_ab.py` on the two saved Ps 87 prompts). Medium cost $0.11 / $0.09 against $0.80 / $0.78, in about a minute, and its notes caught the same big things. High caught a few more tics; medium found one tension high missed. Low was no cheaper on the verse read, and thinner.
+
+**Cost estimate given to the author.** Writer + revision on Ps 87: Argon at today's price $1.92 vs GLM + Carbon (medium) ~$1.00; whole guide ~$6.90 → ~$6.10. On Ps 89 an estimated ~$14.90 → ~$13.30. Against Carbon as writer (what Argon becomes on 12-15) the saving is larger. GLM's higher error rate may add 10–15% to the fact check on long psalms.
+
+**Pending:** the author's read of the Ps 87 verse notes; then make `glm-5.4` the default before 2026-12-15. Nothing committed (S419–S421 all uncommitted).
+
+---
+
 ## Session 420 (2026-12-05): the author's S419 verdict; a cold-reading Carbon helper, with GLM-5.4 editing from its notes, fixes GLM's Ps 81 essay (~$6.30)
 
 **The ask.** The author's read of the S419 essays: "argon was best, as expected. the carbon was almost as good as argon, though was quite expensive. the sol essays were not good; poorly explained, incoherent seeming at times. a happy surprise was the glm 5.4 essay ... I wonder whether we can get it better." Its two faults: "a tendency towards LLM-style superlatives ('few psalms command more noise', 'the only question the poem leaves is who will hear')" and "not always explaining its ideas as clearly as desired"; could the editing pass do "a careful cold-read"? Record: `archive/psalm_81_S420_cold_critic/README.md`.

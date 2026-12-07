@@ -409,9 +409,35 @@ class WriterRevision:
                 time.sleep(30 * (attempt + 1))
         raise RuntimeError(f"writer revision: all attempts failed: {last}")
 
+    def _call_glm(self, user: str) -> Tuple[str, str, Dict[str, int], float]:
+        """Session 421: the same revision on the GLM-5.4 writer (Z.ai; reasoning effort high =
+        REVISION_EFFORT; src/utils/glm_client.py). Reasoning is billed as output."""
+        from src.utils import glm_client
+        last = None
+        for attempt in range(3):
+            try:
+                r = glm_client.stream([{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+                                      max_tokens=REVISION_MAX_TOKENS, model=self.model)
+                u = {"input": r["usage"]["input"], "output": r["usage"]["output"],
+                     "cache_read": r["usage"]["cache_read"], "cache_write": 0}
+                if self.cost_tracker is not None:
+                    self.cost_tracker.add_usage(model=self.model, input_tokens=u["input"],
+                                                output_tokens=u["output"], thinking_tokens=0,
+                                                cache_read_tokens=u["cache_read"])
+                if r["finish"] != "stop" or not r["text"].strip():
+                    raise RuntimeError(f"finish_reason={r['finish']}, text chars={len(r['text'])}")
+                return r["text"], r["thinking"], u, r["seconds"]
+            except Exception as e:  # billed above if a response came back
+                last = e
+                self._log(f"attempt {attempt + 1} failed: {str(e)[:200]}", "warning")
+                time.sleep(30 * (attempt + 1))
+        raise RuntimeError(f"writer revision: all attempts failed: {last}")
+
     def _call(self, user: str) -> Tuple[str, str, Dict[str, int], float]:
         if self.model.startswith("gemini-"):
             return self._call_gemini(user)
+        if self.model.startswith("glm-"):
+            return self._call_glm(user)
         from src.utils.model_effort import adaptive_thinking
         kw = {"model": self.model, "max_tokens": REVISION_MAX_TOKENS, "system": SYSTEM,
               "thinking": adaptive_thinking(self.model), "output_config": {"effort": REVISION_EFFORT},

@@ -332,7 +332,7 @@ def run_enhanced_pipeline(
     skip_combined_doc: bool = False,  # DEPRECATED V4: no combined doc
     smoke_test: bool = False,
     skip_default_commentaries: bool = False,
-    master_editor_model: str = "gemini-4-argon",  # Session 407: the author's choice after Pss 81, 29 (was Opus 5.5)
+    master_editor_model: str = "glm-5.4",  # Session 422: GLM-5.4 + Gemini 4 Carbon helper, the author's choice after Pss 89, 87 (Argon S407-S421, retires 2026-12-15)
     synthesis_discovery_model: str = None,   # None -> synthesis_discovery.DEFAULT_MODEL (Opus 5.5 since S387)
     skip_copy_editor: bool = False,  # Session 280: copy editor runs by default
     skip_lit_echoes: bool = False,   # Session 338: literary echoes runs by default (regenerates on every run)
@@ -367,7 +367,7 @@ def run_enhanced_pipeline(
                     f"from {special_instruction_file}")
     # Session 407: Gemini 4 Argon is the default writer. It runs only the forest writer, and it
     # makes more factual slips than Opus (Ps 81: 2.5-3x), so it should never ship unchecked.
-    if master_editor_model.startswith("gemini-"):
+    if master_editor_model.startswith(("gemini-", "glm-")):   # S421: GLM-5.4 likewise
         if writer_prompt != "forest":
             raise ValueError(f"{master_editor_model} runs only the forest writer; for --writer-prompt "
                              f"{writer_prompt} pass a Claude writer (--master-editor-model claude-opus-5-5)")
@@ -970,8 +970,10 @@ def run_enhanced_pipeline(
                 synthesis_discovery_file=synthesis_discovery_file,
             )
             
-            _record_stage("master writer" + (" (forest: essay call + verse call)"
-                                             if result.get("writer_telemetry") else ""), _snap)
+            _tel = result.get("writer_telemetry")
+            _record_stage("master writer" + ((" (forest: essay + helper notes + edit; verses + helper notes + edit)"
+                                              if _tel.get("helper") else " (forest: essay call + verse call)")
+                                             if _tel else ""), _snap)
 
             # Save outputs
             with open(edited_intro_file, 'w', encoding='utf-8') as f:
@@ -983,6 +985,8 @@ def run_enhanced_pipeline(
             editor_output = result.get('introduction', '') + "\n\n" + result.get('verse_commentary', '')
             tracker.track_step_output("master_editor", editor_output)
             tracker.track_model_for_step("master_writer", master_editor.model)
+            if (result.get("writer_telemetry") or {}).get("helper"):   # S421: the cold-reading helper
+                tracker.track_model_for_step("writer_helper", result["writer_telemetry"]["helper"])
 
             # Track usage stats explicitly to ensure prompt size is captured
             if 'input_char_count' in result:
@@ -1214,7 +1218,9 @@ def run_enhanced_pipeline(
             from src.agents.writer_revision import WriterRevision, remaining_records, report_markdown
             from src.utils.debug_paths import thinking_file
             # Session 405: a Gemini writer revises its own guide; otherwise Opus 5.5 (S401).
-            rev_kw = {"model": master_editor_model} if master_editor_model.startswith("gemini-") else {}
+            # Session 421: so does a GLM writer.
+            rev_kw = ({"model": master_editor_model} if master_editor_model.startswith(("gemini-", "glm-"))
+                      else {})
             wrev = WriterRevision(cost_tracker=cost_tracker, logger=logger, **rev_kw)
             res = wrev.revise(psalm_number, print_ready_file.read_text(encoding='utf-8'), fc_result.records)
             if res.applied:
@@ -1482,10 +1488,14 @@ if __name__ == "__main__":
     # with no model given falls back to Opus 5.5 (the one-call prompt has no Gemini path).
     parser.add_argument("--master-editor-model", type=str, default=None,
                        choices=["claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
-                                "gemini-4-argon", "gemini-4-neon"],   # S417: Neon A/B arm
-                       help="Model for Master Writer (default: gemini-4-argon since S407, which also does the "
+                                "gemini-4-argon", "gemini-4-neon",   # S417: Neon A/B arm
+                                "glm-5.4"],   # S421: GLM-5.4 + Gemini 4 Carbon helper (writer_helper.py)
+                       help="Model for Master Writer (default: glm-5.4 since S422, which also does the "
                             "post-fact-check revision; claude-opus-5-5 for --writer-prompt v4). "
-                            "claude-opus-5-5 = the S387-S406 production writer")
+                            "gemini-4-argon = the S407-S421 writer (retires 2026-12-15, then Google serves Carbon). "
+                            "claude-opus-5-5 = the S387-S406 production writer. glm-5.4 (S421): GLM drafts, "
+                            "Gemini 4 Carbon reads the essay and then the verse commentary cold, GLM edits "
+                            "each from those notes, and revises after the fact check")
     parser.add_argument("--copy-edit-mode", choices=["full", "edits"], default=None,
                         help="Session 388: 'full' returns the whole corrected guide; 'edits' returns "
                              "FIND/REPLACE edits only, applied in Python (about half the copy editor's cost). "
@@ -1583,7 +1593,14 @@ if __name__ == "__main__":
                              "production guide, pair it with --output-dir and PSALMS_OUTPUT_ROOT")
     args = parser.parse_args()
     if args.master_editor_model is None:
-        args.master_editor_model = "claude-opus-5-5" if args.writer_prompt == "v4" else "gemini-4-argon"
+        args.master_editor_model = "claude-opus-5-5" if args.writer_prompt == "v4" else "glm-5.4"
+    # Session 422: GLM-5.4 is the default writer; without its key the run would fail at the writer,
+    # after macro, micro and synthesis discovery were paid for. Stop before anything is spent.
+    if args.master_editor_model.startswith("glm-") and not os.environ.get("ZAI_API_KEY"):
+        parser.error("the GLM writer needs ZAI_API_KEY in .env (Z.ai); or pass --master-editor-model")
+    if args.master_editor_model == "gemini-4-argon" and time.strftime("%Y-%m-%d") >= "2026-12-15":
+        print("WARNING: gemini-4-argon retired on 2026-12-15; Google now answers with gemini-4-carbon "
+              "(about 2.2x the cost as a writer, S419), billed here at Argon's price.")
     os.environ["PSALMS_LITURGY"] = args.liturgy   # Session 395: read by ResearchAssembler
 
     # Set output directory with psalm-specific subdirectory

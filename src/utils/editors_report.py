@@ -645,8 +645,13 @@ def _cost_section(D: Dict, fc_stage: Optional[Dict]) -> List[str]:
 
     if writer.get("calls"):
         L += ["### Inside the writer", "",
-              f"{writer.get('model', '')} at reasoning effort {writer.get('effort', '')}. Call 1 writes the essay "
-              "and stores the dossier in a 5-minute cache; call 2 (liturgy and verse commentary) reads it back.", ""]
+              (f"{writer.get('model', '')} at reasoning effort {writer.get('effort', '')}. It drafts the essay; "
+               f"{writer['helper']} reads the draft cold and writes notes; the writer edits the essay from them. "
+               "Then the same for the liturgy and verse commentary. All the writer's calls are one conversation."
+               if writer.get("helper") else
+               f"{writer.get('model', '')} at reasoning effort {writer.get('effort', '')}. Call 1 writes the essay "
+               "and stores the dossier in a 5-minute cache; call 2 (liturgy and verse commentary) reads it back."),
+              ""]
         L += _table(["Call", "Seconds", "Fresh input", "Cache read", "Cache write", "Output (incl. reasoning)", "Cost"],
                     [[c["label"], c["seconds"], _k(c["usage"]["input"]), _k(c["usage"]["cache_read"]),
                       _k(c["usage"]["cache_write"] + c["usage"].get("cache_write_1h", 0)), _k(c["usage"]["output"]),

@@ -26,13 +26,13 @@ if __name__ == '__main__' and __package__ is None:
     from src.utils.divine_names_modifier import DivineNamesModifier
     from src.utils.hebrew_punctuation import end_hebrew_quotations, punctuate_biblical_quotations
     from src.data_sources.sefaria_client import strip_sefaria_footnotes
-    from src.utils.pipeline_summary import concordance_methods_summary, echoes_methods_lines, deep_research_methods_value, reception_methods_lines, intertext_methods_line
+    from src.utils.pipeline_summary import concordance_methods_summary, echoes_methods_lines, WRITER_HELPER_METHODS_LABEL, deep_research_methods_value, reception_methods_lines, intertext_methods_line
 else:
     from ..data_sources.tanakh_database import TanakhDatabase
     from .divine_names_modifier import DivineNamesModifier
     from .hebrew_punctuation import end_hebrew_quotations, punctuate_biblical_quotations
     from ..data_sources.sefaria_client import strip_sefaria_footnotes
-    from .pipeline_summary import concordance_methods_summary, echoes_methods_lines, deep_research_methods_value, reception_methods_lines, intertext_methods_line
+    from .pipeline_summary import concordance_methods_summary, echoes_methods_lines, WRITER_HELPER_METHODS_LABEL, deep_research_methods_value, reception_methods_lines, intertext_methods_line
 
 
 
@@ -93,9 +93,18 @@ class DocumentGenerator:
         "thought summaries, written as the model thought, and not a verbatim trace. It shows what the "
         "writer weighed and set aside. The guide above was afterwards fact-checked and copy edited, so "
         "where the two differ, the guide is the later text.")
+    # Session 421: GLM-5.4 returns its reasoning as written, and drafts twice, editing from a helper's notes.
+    APPENDIX_NOTE_GLM = (
+        "The reasoning the writer (GLM-5.4) returned while writing this guide, as the model wrote it. It "
+        "shows what the writer weighed and set aside. Each part was drafted, read cold by a second model "
+        "(Gemini 4 Carbon), and then edited by the writer from that reader's notes; the writer's reasoning "
+        "about the notes follows the words \"Editing pass\". The guide above was afterwards fact-checked and "
+        "copy edited, so where the two differ, the guide is the later text.")
 
     def appendix_note(self) -> str:
         model = writer_model(self.psalm_num)
+        if model and model.lower().startswith("glm-"):
+            return self.APPENDIX_NOTE_GLM
         if model and model.lower().startswith("gemini-"):
             name = " ".join(w if w[:1].isdigit() else w.capitalize() for w in model.split("-"))
             return self.APPENDIX_NOTE_GEMINI.format(model=name)
@@ -2185,6 +2194,9 @@ Methodological & Bibliographical Summary
                 else:
                     writer_model = model_usage.get('master_writer') or model_usage.get('master_editor', 'N/A')
                     summary_text += f"\n**Commentary (Master Writer)**: {writer_model}"
+                    if model_usage.get('writer_helper'):   # Session 421
+                        summary_text += (f"\n**{WRITER_HELPER_METHODS_LABEL}**: "
+                                         f"{model_usage['writer_helper']}")
 
                 if 'citation_filter' in model_usage:
                     summary_text += f"\n**Citation Verifier Filter**: {model_usage.get('citation_filter', 'N/A')}"

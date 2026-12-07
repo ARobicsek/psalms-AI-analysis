@@ -238,7 +238,7 @@ RETRIEVE_LIT_PROMPT = """## YOUR TASK: FIND WHERE THESE PASSAGES ARE PRINTED
 A study guide on Psalm {psalm} will quote the literary passages below. Your job is to FIND PAGES, not to copy the text: a program will fetch each page and cut the passage out of it.
 
 For EACH passage give:
-- `urls`: up to THREE pages that print the full text of the requested passage in plain HTML (best first). Prefer full-text sites -- Wikisource, Project Gutenberg, the Perseus Digital Library, ctext.org, Sefaria, Poetry Foundation, poets.org, a university or library edition, the author's estate -- and avoid pages that show only a snippet or render the text with JavaScript. Tag each `role` "original" (the original language) or "translation" (a published English translation; name the `translator`). For an English original, give original pages only; for a non-English original, give at least one of each when you can.
+- `urls`: up to THREE pages that print the full text of the requested passage in plain HTML (best first). Prefer full-text sites -- Wikisource, Project Gutenberg, the Perseus Digital Library, ctext.org, Sefaria, Poetry Foundation, poets.org, a university or library edition, the author's estate -- and avoid pages that show only a snippet or render the text with JavaScript. For Hebrew, Aramaic and Yiddish texts look first at Sefaria (a text page or a source sheet), Project Ben-Yehuda (benyehuda.org), Hebrew Wikisource (he.wikisource.org) and daat.ac.il. These sites refuse the program and are useless here: chabad.org, opensiddur.org, piyut.org.il, lyricstranslate.com, hebrewsongs.com. A PDF that prints the text is acceptable when no HTML page does. Tag each `role` "original" (the original language) or "translation" (a published English translation; name the `translator`). For an English original, give original pages only; for a non-English original, give at least one of each when you can.
 - `first_line` and `last_line`: the first and last line (or, for prose, the first and last few words) of the requested passage in the ORIGINAL language, exactly as the page prints them. `tr_first_line` and `tr_last_line`: the same for the translation (empty for an English original). These are search keys the program uses to find the passage on the page; keep them short.
 - `n_lines`: how many lines (for prose, sentences) the requested passage has; at most 16.
 - `locus`: the exact place as the page gives it. `public_domain`: "yes", "no" or "unknown" (for the original). `note`: one line, only if something differs from the request (a different title, stanza or attribution).
@@ -1009,12 +1009,90 @@ def extract_passage(lines: List[str], first: str, last: str = "", n_lines: int =
     return text or None
 
 
+# Session 422: a third of the Hebrew/Aramaic/Yiddish poems in the Pss 77-89 dossiers came without their
+# original (23 of 68). Ten were pages that refused us (403 from bot protection: chabad.org, opensiddur,
+# lyricstranslate, hebrewsongs, piyut.org.il; not worked around), ten had no original page at all, five a
+# page the passage was not found on. Two sites are fixable here: Sefaria renders its text with JavaScript
+# (the page HTML of Ketubot 75a holds 2 Hebrew lines), so its URLs are read through its public API; and
+# Wikimedia answers a browser-style client with 429 but serves one that names itself honestly.
+WIKIMEDIA_UA = {"User-Agent": "PsalmStudyGuideResearch/1.0 (personal study tool; python-requests)"}
+SEFARIA_API = "https://www.sefaria.org/api"
+
+
+def _strip_tags(s: str) -> str:
+    import html as _html
+    return _html.unescape(re.sub(r"(?s)<[^>]+>", "", s or "")).replace("\xa0", " ").strip()
+
+
+def _flatten(t) -> List[str]:
+    if isinstance(t, list):
+        return [x for item in t for x in _flatten(item)]
+    return [t] if isinstance(t, str) else []
+
+
+def sefaria_api_url(url: str) -> Optional[str]:
+    """The API URL that returns the text a sefaria.org page shows, or None for another site or a
+    page that is not a text or a sheet (a topic, a search)."""
+    from urllib.parse import urlparse, unquote
+    p = urlparse(url)
+    host = p.netloc.lower()
+    if not (host == "sefaria.org" or host.endswith(".sefaria.org")) or "/api/" in p.path:
+        return None
+    path = unquote(p.path).strip("/")
+    m = re.fullmatch(r"(?:sheets/|Sheet\.)(\d+)(?:[./].*)?", path)
+    if m:
+        return f"{SEFARIA_API}/sheets/{m.group(1)}"
+    if not path or path.split("/")[0] in ("topics", "search", "texts", "collections", "profile", "community"):
+        return None
+    from urllib.parse import quote
+    return f"{SEFARIA_API}/v3/texts/{quote(path)}?version=hebrew&version=english"
+
+
+def sefaria_lines(data: Dict) -> List[str]:
+    """Printed lines from a Sefaria API answer: a text's Hebrew, a blank, its English; or a sheet's
+    sources in order (each source's Hebrew, then English, then any outside text)."""
+    out: List[str] = []
+
+    def add(seg: str) -> None:
+        for ln in re.split(r"<br\s*/?>|\n", seg or ""):
+            ln = re.sub(r"[ \t]+", " ", _strip_tags(ln))
+            if ln:
+                out.append(ln)
+
+    if "versions" in data:
+        for v in sorted(data["versions"], key=lambda v: v.get("language") != "he"):
+            for seg in _flatten(v.get("text")):
+                add(seg)
+            out.append("")
+    for src in data.get("sources", []):
+        text = src.get("text") or {}
+        for seg in _flatten(text.get("he")) + _flatten(text.get("en")):
+            add(seg)
+        for k in ("outsideText", "outsideBiText", "comment"):
+            o = src.get(k)
+            for seg in ([o.get("he"), o.get("en")] if isinstance(o, dict) else [o]):
+                add(seg or "")
+        out.append("")
+    return out
+
+
 def fetch_lines(url: str, timeout: int = 20) -> Optional[List[str]]:
     """A page's printed lines ($0), or None when it cannot be fetched. PDFs come back as one
-    block per page (no line structure), which still serves prose."""
+    block per page (no line structure), which still serves prose. S422: a sefaria.org page is read
+    through the API (sefaria_api_url), and a Wikimedia site gets an honest client name."""
     import requests
+    from urllib.parse import urlparse
     try:
-        r = requests.get(url, timeout=timeout, headers=BROWSER_UA, allow_redirects=True)
+        api = sefaria_api_url(url)
+        if api:
+            r = requests.get(api, timeout=timeout, headers=WIKIMEDIA_UA)
+            if r.status_code >= 400:
+                return None
+            lines = sefaria_lines(r.json())
+            return lines if any(lines) else None
+        host = urlparse(url).netloc.lower()
+        wiki = host.endswith((".wikisource.org", ".wikipedia.org", ".wikiquote.org"))
+        r = requests.get(url, timeout=timeout, headers=WIKIMEDIA_UA if wiki else BROWSER_UA, allow_redirects=True)
         if r.status_code >= 400:
             return None
         if "pdf" in r.headers.get("content-type", "") or url.lower().endswith(".pdf"):
@@ -1026,6 +1104,19 @@ def fetch_lines(url: str, timeout: int = 20) -> Optional[List[str]]:
         return html_to_lines(r.text)
     except Exception:
         return None
+
+
+def needs_hebrew_original(e: Dict) -> bool:
+    """S422: a Hebrew or Aramaic text with no original cut from a page. Only these: the author reads
+    Hebrew, and a passage in any other language is quoted in English alone (S403), so its original
+    is not worth a search. Yiddish counts as another language."""
+    r = e.get("retrieved") or {}
+    if r.get("original"):
+        return False
+    lang = (e.get("candidate", {}).get("language") or "").lower()
+    if "yiddish" in lang:
+        return False
+    return bool(re.search(r"hebrew|aramaic", lang)) or (not lang and bool(re.search("[א-ת]", r.get("first_line") or "")))
 
 
 def usable(e: Dict) -> bool:
@@ -1078,7 +1169,7 @@ def assemble_markdown(psalm: int, entries: List[Dict]) -> str:
                         if has_tr:
                             out += [">"] + _blockquote(r["translation"])
                     else:
-                        out += ["*(The original could not be retrieved; the translation only.)*", ""]
+                        out += ["*(The original could not be retrieved: quote the translation alone.)*", ""]
                         out += _blockquote(r["translation"])
                     tr = f" Translation: {r['translator']}." if r.get("translator") and has_tr else ""
                     pd = {"yes": "public domain", "no": "in copyright"}.get(r.get("public_domain", ""), "")
@@ -1248,7 +1339,7 @@ def assemble_writer_dossier(psalm: int, entries: List[Dict]) -> str:
                         if has_tr:
                             out += [">"] + _blockquote(r["translation"])
                     else:
-                        out += ["*(The original could not be retrieved; the translation only.)*", ""]
+                        out += ["*(The original could not be retrieved: quote the translation alone.)*", ""]
                         out += _blockquote(r["translation"])
                     tr = f" Translation: {r['translator']}." if r.get("translator") and has_tr else ""
                     pd = {"yes": "public domain", "no": "in copyright"}.get(r.get("public_domain", ""), "")
@@ -1543,6 +1634,47 @@ class EchoesV3Agent:
                                     else "page could not be fetched or read")
         return counts
 
+    def _find_originals(self, psalm: int, entries: List[Dict]) -> None:
+        """S422: one more search, for the ORIGINAL only, for every Hebrew or Aramaic literary entry
+        still without it. A poem whose translation was found counts as usable, so the general retry
+        never saw it (Ps 87: Leah Goldberg's "Oren" came with English only, and GLM, told that a Hebrew
+        source is quoted with its original, dropped it). Whatever this search returns, the text already
+        in hand is kept; only a found original is added."""
+        need = [e for e in entries if e.get("lane") == "literature" and needs_hebrew_original(e)]
+        if not need:
+            return
+        self._log(f"[echoes] {len(need)} Hebrew/Aramaic entr{'y' if len(need) == 1 else 'ies'} without the "
+                  "original; one more search for it")
+        items = []
+        for e in need:
+            item = _retrieve_item(e["candidate"], e, "literature")
+            prev = e.get("retrieved") or {}
+            tried = [u["url"] for u in prev.get("urls", []) if u.get("role") == "original" and u.get("url")]
+            span = (f" The translation in hand runs from \"{prev['tr_first_line']}\" to \"{prev.get('tr_last_line', '')}\"; "
+                    "find the same passage." if prev.get("tr_first_line") and prev.get("translation") else "")
+            item["retrieve"] = (
+                f"{e['candidate'].get('locus', '')} [ORIGINAL ONLY: find pages that print this passage in its original "
+                f"language (Hebrew or Aramaic), role \"original\"; give no translation pages.{span} "
+                + (f"These pages failed ({prev.get('check_main') or 'not found'}): {', '.join(tried)}.]"
+                   if tried else "The first search found no page printing the original.]"))
+            items.append(item)
+        got = self._retrieve(psalm, "literature", items)
+        counts = self._page_check("literature", got)
+        self._log(f"  page check [originals]: {counts}")
+        for e, r in zip(need, got):
+            if not r.get("original"):
+                continue
+            prev = e.setdefault("retrieved", {})
+            if not prev.get("found"):
+                prev.update({k: v for k, v in r.items() if k not in ("translation", "translation_url",
+                                                                     "check_translation", "translator")})
+            else:
+                for k in ("original", "original_url", "check_main", "first_line", "last_line"):
+                    prev[k] = r.get(k, prev.get(k))
+                prev["urls"] = prev.get("urls", []) + [u for u in r.get("urls", []) if u.get("role") == "original"]
+            prev["original_found_on_retry"] = True
+            e["status"] = entry_status(e)
+
     def _retrieve_and_check(self, psalm: int, lane: str, entries: List[Dict]) -> None:
         if not entries:
             return
@@ -1700,6 +1832,7 @@ class EchoesV3Agent:
             self._log(f"[echoes] retrying {len(failed)} entries once")
             for lane in LANES:
                 self._retrieve_and_check(psalm, lane, [e for e in failed if e["lane"] == lane])
+        self._find_originals(psalm, entries)   # S422
         for e in entries:
             e.setdefault("status", "not_retrieved")
         repeats = []
@@ -1837,6 +1970,7 @@ class EchoesV3Agent:
             for alt in [a for a in alts if usable(a)][:len(still)]:
                 alt["use"] = True
                 alt["promoted"] = True
+        self._find_originals(psalm, [e for e in entries if e.get("use")])   # S422
         for e in entries:
             e.setdefault("status", "not_retrieved")
 

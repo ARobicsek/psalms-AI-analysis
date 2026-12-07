@@ -491,15 +491,19 @@ def test_opus_defaults_are_opus_5_5():
     assert 'master_editor_model: str = "claude-opus-5-5"' in si and 'default="claude-opus-5-5"' in si
 
 
-def test_the_default_writer_is_gemini_4_argon():
-    """Session 407: the author chose Argon after Pss 81 and 29, for the writer and the revision.
-    --writer-prompt v4 with no model given falls back to Opus 5.5 (no Gemini one-call path)."""
+def test_the_default_writer_is_glm_5_4():
+    """Session 422: the author chose GLM-5.4 with the Gemini 4 Carbon helper (after Pss 89 and 87), for
+    the writer and the revision; Argon (S407-S421) retires 2026-12-15. --writer-prompt v4 with no model
+    given falls back to Opus 5.5 (no GLM one-call path). A missing ZAI_API_KEY stops the run up front."""
     src = (ROOT / "scripts" / "run_enhanced_pipeline.py").read_text(encoding="utf-8")
-    assert 'master_editor_model: str = "gemini-4-argon"' in src
+    assert 'master_editor_model: str = "glm-5.4"' in src
     assert ('args.master_editor_model = "claude-opus-5-5" if args.writer_prompt == "v4" '
-            'else "gemini-4-argon"') in src
+            'else "glm-5.4"') in src
+    assert 'not os.environ.get("ZAI_API_KEY")' in src
     # the revision follows a Gemini writer (Opus 5.5 stays the class default for Claude writers)
-    assert 'rev_kw = {"model": master_editor_model} if master_editor_model.startswith("gemini-") else {}' in src
+    # (Session 421: and a GLM writer)
+    assert ('rev_kw = ({"model": master_editor_model} if master_editor_model.startswith(("gemini-", "glm-"))'
+            in src)
 
 
 def test_the_pipeline_refuses_gemini_on_the_one_call_writer():

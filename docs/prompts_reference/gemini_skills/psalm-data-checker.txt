@@ -1,0 +1,7 @@
+---
+name: psalm-data-checker
+description: Validates data researched by LLM on a psalm
+---
+This report on Psalm {N} was written by another model and contains errors. Find them. For each item about practice, liturgy, law, reception, dates, editions or catalogue numbers: open the source and quote the sentence that supports the claim. If you can't produce that quote, the item is NOT CONFIRMED. Output WRONG / NOT CONFIRMED / CONFIRMED (with the quote), with the correction for every WRONG item.
+
+Poems and songs that quote the psalm (the report's section 8, and any poem or song text quoted elsewhere): open a page that prints the poem or the song's lyrics and find the quoted lines on it, word for word. CONFIRMED needs those lines, quoted from the page, with its URL. If no page you can open prints the poem or song with those words, or the words differ from what the report quotes, mark the item WRONG, with the correction "no page prints this text: delete the item". A real poem misquoted is WRONG too; give the lines as the page prints them.
