@@ -24,12 +24,14 @@ if __name__ == '__main__' and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
     from src.data_sources.tanakh_database import TanakhDatabase
     from src.utils.divine_names_modifier import DivineNamesModifier
+    from src.utils import verse_diagrams
     from src.utils.hebrew_punctuation import end_hebrew_quotations, punctuate_biblical_quotations
     from src.data_sources.sefaria_client import strip_sefaria_footnotes
     from src.utils.pipeline_summary import concordance_methods_summary, echoes_methods_lines, WRITER_HELPER_METHODS_LABEL, deep_research_methods_value, reception_methods_lines, intertext_methods_line
 else:
     from ..data_sources.tanakh_database import TanakhDatabase
     from .divine_names_modifier import DivineNamesModifier
+    from . import verse_diagrams
     from .hebrew_punctuation import end_hebrew_quotations, punctuate_biblical_quotations
     from ..data_sources.sefaria_client import strip_sefaria_footnotes
     from .pipeline_summary import concordance_methods_summary, echoes_methods_lines, WRITER_HELPER_METHODS_LABEL, deep_research_methods_value, reception_methods_lines, intertext_methods_line
@@ -130,6 +132,26 @@ class DocumentGenerator:
         self.document = Document()
         self._set_default_styles()
         self.modifier = DivineNamesModifier()
+        # Session 424: the diagrams, beside the text that holds their placeholder lines
+        self.diagrams = verse_diagrams.load(Path(intro_path).parent, psalm_num)
+        self._diagram_slots: List[tuple] = []
+
+    def _add_diagram_slot(self, line: str):
+        """An empty paragraph where diagram N goes. The table replaces it last (_draw_diagrams), so neither
+        the compact layout's scaling nor the Hebrew post-processing touches it."""
+        n = int(verse_diagrams.PLACEHOLDER.match(line)[1])
+        if 1 <= n <= len(self.diagrams):
+            self._diagram_slots.append((self.document.add_paragraph(style='BodySans'), self.diagrams[n - 1]))
+        else:
+            print(f"WARNING: no saved diagram {n} for Psalm {self.psalm_num}; its placeholder is not printed")
+
+    def _draw_diagrams(self):
+        width = verse_diagrams.MAX_WIDTH if self.compact else 9300     # the standard page is narrower
+        for paragraph, figure in self._diagram_slots:
+            slot = paragraph._p
+            for element in verse_diagrams.render(figure, width):
+                slot.addprevious(element)
+            slot.getparent().remove(slot)
 
 
 
@@ -1288,6 +1310,11 @@ class DocumentGenerator:
                 i += 1
                 continue
 
+            if verse_diagrams.PLACEHOLDER.match(line):   # Session 424
+                self._add_diagram_slot(line)
+                i += 1
+                continue
+
             # Handle liturgical section marker - convert to proper heading
             if line == '---LITURGICAL-SECTION-START---':
                 self.document.add_heading('Modern Jewish Liturgical Use', level=2)
@@ -1365,6 +1392,11 @@ class DocumentGenerator:
 
             # Check if this is an empty line (paragraph break)
             if not line.strip():
+                i += 1
+                continue
+
+            if verse_diagrams.PLACEHOLDER.match(line):   # Session 424
+                self._add_diagram_slot(line)
                 i += 1
                 continue
 
@@ -2140,14 +2172,15 @@ Methodological & Bibliographical Summary
         self.document.add_heading('Introduction', level=2)
         # Session 405: biblical quotations get the commas and full stops their accents call for
         # (hebrew_punctuation), before the divine-name converter changes the words it matches on.
-        intro_content = end_hebrew_quotations(punctuate_biblical_quotations(self.intro_path.read_text(encoding='utf-8')))
+        intro_content = end_hebrew_quotations(punctuate_biblical_quotations(
+            verse_diagrams.isolate(self.intro_path.read_text(encoding='utf-8'))))
         # Use _add_commentary_with_bullets to properly handle blockquotes while preserving headers
         self._process_introduction_content(intro_content.strip(), style='BodySans')
 
         # 4. Add Verse-by-Verse Commentary
         self.document.add_heading('Verse-by-Verse Commentary', level=2)
         verses_content = self.modifier.modify_text(end_hebrew_quotations(punctuate_biblical_quotations(
-            self.verses_path.read_text(encoding='utf-8'))))
+            verse_diagrams.isolate(self.verses_path.read_text(encoding='utf-8')))))
         parsed_verses = self._parse_verse_commentary(verses_content, psalm_text_data)
 
         for verse in parsed_verses:
@@ -2210,6 +2243,9 @@ Methodological & Bibliographical Summary
                 if 'copy_editor' in model_usage:
                     summary_text += f"\n**Copy Editor**: {model_usage.get('copy_editor', 'N/A')}"
 
+                if self.diagrams and 'verse_diagrams' in model_usage:   # Session 424
+                    summary_text += f"\n**Verse Diagrams (placed in the finished text)**: {model_usage['verse_diagrams']}"
+
                 for echoes_line in echoes_methods_lines(model_usage):
                     summary_text += f"\n{echoes_line}"
             else:
@@ -2265,6 +2301,7 @@ Methodological & Bibliographical Summary
         self._attach_hebrew_end_marks()
         self._mirror_bold_to_complex_script()
         self._fix_complex_script_fonts()
+        self._draw_diagrams()   # Session 424: last, so nothing above rewrites the tables
         self.document.save(self.output_path)
         print(f"Successfully generated Word document: {self.output_path}")
 

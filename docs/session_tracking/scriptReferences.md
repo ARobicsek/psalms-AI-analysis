@@ -5,6 +5,8 @@ Always read this file first when you need to find code.
 
 ---
 
+> **Session 424 verse diagrams**: `scripts/run_diagrams.py N [--dry-run] [--pdf] [--force] [--remove] [--no-docx]` adds diagrams to a finished guide (GLM-5.4, ~$0.20) and rebuilds its DOCX; `PSALMS_OUTPUT_ROOT` = a side folder. It runs `src/agents/diagram_placer.py`, which is pipeline STEP 5e; checks and drawing are in `src/utils/verse_diagrams.py`. Archived: `archive/verse_diagrams_prototype/production_check.py OUT_DIR` ($0; six Ps 89 samples through placing + DOCX + PDF; run it after any change to the drawing). `archive/psalm_90_S424_diagram_trial/run_trial.py` is a record of the removed design and no longer runs.
+
 > **Session 421 GLM + Carbon helper tools** (archived): `archive/psalm_89_S421_glm_helper/run_glm_helper.py essay|helper|all` (the S420 `helper3` recipe on Ps 89, driving the S419/S420 scripts with PSALM repointed) and `render_pdf.py` (Argon vs GLM essay PDF); `archive/psalm_87_S421_glm_run/helper_thinking_ab.py` (Carbon's helper read at thinking medium / low on saved prompts).
 
 > **Session 394 micro A/B tools** (archived, not in `scripts/`): `archive/psalm_76_S394_micro_sonnet55_ab/scripts/ab_micro_sonnet55.py` (runs one Sonnet 5.5 effort arm of the micro agent, Stages 1-2, production untouched) and `score_micro_s55.py` (scores the arms against the Sonnet 4.6 runs). Also archived in S394: `run_master_editor_gpt5_5_test.py`, `test_intro_only.py`.

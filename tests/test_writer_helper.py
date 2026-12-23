@@ -239,8 +239,10 @@ def test_the_verse_helper_looks_for_flat_sentences_in_the_liturgy_and_notes_scal
 def test_the_live_texts_are_the_s421_texts_plus_exactly_the_s422_edits():
     for live, base, edits in ((wh.ESSAY_HELPER_PROMPT, wh.ESSAY_HELPER_PROMPT_S421, wh.S422_ESSAY_HELPER_EDITS),
                               (wh.ESSAY_EDIT_REQUEST, wh.ESSAY_EDIT_REQUEST_S421, wh.S422_ESSAY_EDIT_EDITS),
-                              (wh.VERSE_HELPER_PROMPT, wh.VERSE_HELPER_PROMPT_S421, wh.S422_VERSE_HELPER_EDITS),
-                              (wh.VERSE_EDIT_REQUEST, wh.VERSE_EDIT_REQUEST_S421, wh.S422_VERSE_EDIT_EDITS)):
+                              (wh.VERSE_HELPER_PROMPT, wh.VERSE_HELPER_PROMPT_S421,
+                               wh.S422_VERSE_HELPER_EDITS + wh.S423_VERSE_HELPER_EDITS),
+                              (wh.VERSE_EDIT_REQUEST, wh.VERSE_EDIT_REQUEST_S421,
+                               wh.S422_VERSE_EDIT_EDITS + wh.S423_VERSE_EDIT_EDITS)):
         rebuilt = base
         for old, new in edits:
             assert rebuilt.count(old) == 1
@@ -262,6 +264,22 @@ def test_the_glm_draft_has_no_headings_and_gets_the_sound_rule():
     assert wh.SOUND_RULE in out and "tsiy-YŌN and ʿel-YŌN" in out
     v = wh.glm_verse_instructions(fw.verse_instructions(7))
     assert "a listener would hear unprompted" in v
+
+
+def test_the_glm_verse_echo_targets_count_the_notes_alone():
+    prod = fw.verse_instructions(17)
+    v = wh.glm_verse_instructions(prod)
+    assert "counting what the essay already used" in prod and "ACROSS THE WHOLE GUIDE" in prod  # production unchanged
+    assert "counting what the essay already used" not in v and "ACROSS THE WHOLE GUIDE" not in v
+    assert "In the verse notes alone" in v and "is the notes' other material, not an echo" in v
+    assert "for this psalm's 17 verses, at least 3" in v and "about 9 to 26 in all" in v  # the numbers themselves stay
+
+
+def test_the_verse_helper_and_edit_keep_the_echoes():
+    assert "Never suggest cutting one." in wh.VERSE_HELPER_PROMPT and "The echoes." in wh.VERSE_HELPER_PROMPT
+    assert "The echoes." not in wh.ESSAY_HELPER_PROMPT  # the essay helper is unchanged
+    assert "- **Echoes.** Keep every echo" in wh.VERSE_EDIT_REQUEST and "Never cut one." in wh.VERSE_EDIT_REQUEST
+    assert wh.VERSE_EDIT_REQUEST.index("**Echoes.**") < wh.VERSE_EDIT_REQUEST.index("**Length and tone.**")
 
 
 def test_the_quiet_and_sound_checks_catch_the_ps87_cases():

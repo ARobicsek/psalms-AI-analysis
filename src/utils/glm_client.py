@@ -34,7 +34,7 @@ def client():
     return _client
 
 
-def stream(messages: List[Dict], max_tokens: int = MAX_TOKENS, model: str = MODEL) -> Dict:
+def stream(messages: List[Dict], max_tokens: int = MAX_TOKENS, model: str = MODEL, effort: str = EFFORT) -> Dict:
     """One streamed call. `messages` are chat-completions messages (string content; an assistant
     turn carries its reasoning_content). Returns {"text", "thinking", "usage", "finish", "seconds"}
     with usage = {"input" (fresh), "cache_read", "output" (reasoning included), "reasoning"}.
@@ -42,7 +42,7 @@ def stream(messages: List[Dict], max_tokens: int = MAX_TOKENS, model: str = MODE
     t0 = time.time()
     resp = client().chat.completions.create(
         model=model, messages=messages, stream=True, stream_options={"include_usage": True},
-        max_tokens=max_tokens, temperature=1, top_p=0.95, reasoning_effort=EFFORT,
+        max_tokens=max_tokens, temperature=1, top_p=0.95, reasoning_effort=effort,
         extra_body={"thinking": {"type": "enabled"}})
     think, text, usage, finish = [], [], None, None
     for ch in resp:

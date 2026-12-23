@@ -44,8 +44,9 @@ def glm_essay_instructions(essay_instr: str) -> str:
 
 
 def glm_verse_instructions(verse_instr: str) -> str:
-    """S422: the production verse instructions, pointing the transcription line at the sound rule."""
-    return _apply(verse_instr, ((_VERSE_SOUND_PROD, _VERSE_SOUND_GLM),))
+    """S422: the production verse instructions, pointing the transcription line at the sound rule.
+    S423: the echo targets count the verse notes alone, and only the echoes section's three kinds."""
+    return _apply(verse_instr, ((_VERSE_SOUND_PROD, _VERSE_SOUND_GLM),) + S423_VERSE_ECHO_EDITS)
 
 
 # ---------------------------------------------------------------------------------------------- the essay
@@ -272,8 +273,28 @@ def _apply(text: str, edits) -> str:
 
 ESSAY_HELPER_PROMPT = _apply(ESSAY_HELPER_PROMPT_S421, S422_ESSAY_HELPER_EDITS)
 ESSAY_EDIT_REQUEST = _apply(ESSAY_EDIT_REQUEST_S421, S422_ESSAY_EDIT_EDITS)
-VERSE_HELPER_PROMPT = _apply(VERSE_HELPER_PROMPT_S421, S422_VERSE_HELPER_EDITS)
-VERSE_EDIT_REQUEST = _apply(VERSE_EDIT_REQUEST_S421, S422_VERSE_EDIT_EDITS)
+# S423, the author ("yikes"): on Ps 90's rerun Carbon called the six far associations at the ends of the notes
+# "detachable decorations" (Borges, Hutton, Janet, Pacioli, Arizona clay, error-correcting codes) and GLM's edit
+# cut all six; in the first run its "bright tangent" cut Dostoevsky. The helper never knew they were wanted.
+S423_VERSE_HELPER_EDITS = (
+    ("And the liturgical section: does it tell you what the psalm's places in the prayer book reveal, or does it "
+     "only list them? Leave out small points of detail; a reader would pass over them anyway.",
+     "And the liturgical section: does it tell you what the psalm's places in the prayer book reveal, or does it "
+     "only list them? Leave out small points of detail; a reader would pass over them anyway.\n\n"
+     "The echoes. The notes bring in material from far outside the psalm on purpose: poems and prose from other "
+     "literatures, history, art, music, science, and far associations (a pattern the psalm makes, found in a "
+     "distant field such as bookkeeping or geology). They are part of what this guide is for, and the writer "
+     "will keep them. For each one, say whether it lit up the line for you. Where one felt detachable, say what "
+     "would tie it to the line: the step that shows what it reveals about the Hebrew, or a better place for it "
+     "in the note. Never suggest cutting one."),
+)
+S423_VERSE_EDIT_EDITS = (
+    ("- **Length and tone.**",
+     "- **Echoes.** Keep every echo, resonance and far association. Where the helper found one detachable, tie it "
+     "to its line: say what it shows about the Hebrew. Never cut one.\n- **Length and tone.**"),
+)
+VERSE_HELPER_PROMPT = _apply(_apply(VERSE_HELPER_PROMPT_S421, S422_VERSE_HELPER_EDITS), S423_VERSE_HELPER_EDITS)
+VERSE_EDIT_REQUEST = _apply(_apply(VERSE_EDIT_REQUEST_S421, S422_VERSE_EDIT_EDITS), S423_VERSE_EDIT_EDITS)
 
 # What GLM is told about sound (S422) and about headings in the draft (S422), on top of the shared texts.
 SOUND_RULE = ("- **Sound.** Point out a sound only if a listener who had not been told would hear it when the line "
@@ -296,6 +317,20 @@ HEBREW_POEM_NO_ORIGINAL = (" Where the research says a Hebrew or Aramaic origina
 _VERSE_SOUND_PROD ="when you claim that two words share a sound, bold the letters that carry it."
 _VERSE_SOUND_GLM = ("when you claim that two words share a sound, bold the letters that carry it. Claim only a sound "
                     "a listener would hear unprompted (the **Sound** rule in the essay instructions).")
+
+# S423, the author: "change the verse echo target to count the notes alone". On Pss 87 and 90 the GLM verse
+# notes quoted no poetry from outside the Jewish tradition. The target counted the whole guide, essay included,
+# and GLM also counted Bible verses, rabbinic texts, the Targum and the LXX as "literary echoes" (Ps 90's plan
+# reached the 9-26 target that way). Production's text stays as it is (Argon, Opus).
+S423_VERSE_ECHO_EDITS = (
+    ("## ECHOES AND RESONANCES ACROSS THE WHOLE GUIDE\n\nAcross the whole guide, counting what the essay already "
+     "used, include:",
+     "## ECHOES AND RESONANCES IN THE VERSE NOTES\n\nIn the verse notes alone, include the following. What the "
+     "essay used does not count toward these numbers. Count only the three kinds named in the research's echoes "
+     "section: literary echoes (poems, prose, liturgy, song), resonances beyond literature, and far associations. "
+     "A verse of the Bible, a rabbinic text, a commentator or an ancient translation is the notes' other material, "
+     "not an echo, however well it serves the line."),
+)
 
 
 # --------------------------------------------------------------------------------------- the $0 lists

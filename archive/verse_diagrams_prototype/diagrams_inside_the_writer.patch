@@ -1,0 +1,405 @@
+diff --git a/src/agents/copy_editor.py b/src/agents/copy_editor.py
+index 9a854b2..52b71a9 100644
+--- a/src/agents/copy_editor.py
++++ b/src/agents/copy_editor.py
+@@ -54,6 +54,8 @@ else:
+         prompt_block as superlative_prompt_block,
+     )
+ 
++from src.utils import verse_diagrams
++
+ import anthropic
+ from dotenv import load_dotenv
+ 
+@@ -530,6 +532,13 @@ def pointing_regression(find: str, repl: str, mt: str) -> Optional[str]:
+     return None
+ 
+ 
++def diagram_guard(find: str, repl: str) -> Optional[str]:
++    """Session 424: a reason to refuse an edit that changes a diagram's placeholder line, or None."""
++    if "[[Diagram" in find + repl and re.findall(r"\[\[Diagram[^\n]*", find) != re.findall(r"\[\[Diagram[^\n]*", repl):
++        return "it changes a diagram's placeholder line"
++    return None
++
++
+ def apply_edit_list(text: str, response: str, guard=None) -> Tuple[str, str, Dict]:
+     """Apply an edits-mode response to `text` (pure). Returns (corrected text, the "## Changes"
+     section without the FIND/REPLACE blocks, stats). An edit applies only where its FIND occurs
+@@ -703,6 +712,11 @@ class CopyEditor:
+         # 6. Reassemble the full document
+         full_edited = self._reassemble(zones, corrected_text)
+ 
++        # 6b. Session 424: a diagram's placeholder line lost on the way (full mode, or a cut) goes back
++        full_edited, put_back = verse_diagrams.restore(full_text, full_edited)
++        if put_back:
++            self.logger.warning(f"Put back the placeholder line of diagram(s) {put_back}")
++
+         # 7. Generate diff BEFORE cosmetic post-processing so the diff shows
+         #    only substantive LLM edits, not deterministic cleanup.
+         diff_text = self._generate_diff(editable_content, corrected_text, psalm_number)
+@@ -1053,12 +1067,12 @@ class CopyEditor:
+             return response
+         mt = masoretic_word_stream(Path("database/tanakh.db"))
+         corrected, changes, stats = apply_edit_list(
+-            editable_content, response, guard=lambda f, r: pointing_regression(f, r, mt))
++            editable_content, response, guard=lambda f, r: diagram_guard(f, r) or pointing_regression(f, r, mt))
+         self.last_edit_stats = stats
+         self.logger.info(
+             f"Edits mode: {stats['changes']} change(s), {stats['edits']} edit(s): {stats['applied']} applied"
+             f" ({stats['loose']} after whitespace/quote normalisation), {stats['not_found']} not found,"
+-            f" {stats['ambiguous']} ambiguous, {stats['refused']} refused (pointing the Masoretic text has)")
++            f" {stats['ambiguous']} ambiguous, {stats['refused']} refused (pointing the Masoretic text has, or a diagram's line)")
+         missed = stats["not_found"] + stats["ambiguous"] + stats["refused"]
+         if missed:
+             self.logger.warning(f"Edits mode: {missed} edit(s) NOT APPLIED; they are marked in the changes file")
+diff --git a/src/agents/forest_writer.py b/src/agents/forest_writer.py
+index 391a6e3..95332c1 100644
+--- a/src/agents/forest_writer.py
++++ b/src/agents/forest_writer.py
+@@ -38,6 +38,8 @@ from __future__ import annotations
+ import re
+ from typing import Dict, List, Optional
+ 
++from src.utils import verse_diagrams
++
+ LIT_MARKER = "---LITURGICAL-SECTION-START---"
+ 
+ # The cached first turn must outlive call 1. A 5-minute entry lives from the START of the
+@@ -759,6 +761,46 @@ S412_ECHO_EDITS = {
+     ),
+ }
+ 
++# Session 424: diagrams of the connections between verses (src/utils/verse_diagrams.py). The author: such
++# connections "when written out in narrative form are sometimes hard to follow". The format is taught once,
++# in the essay call; the verse call, the next turn, points back to it. A test builds the example.
++S424_DIAGRAM_EDITS = {
++    "essay": (("## LENGTH AND SHAPE\n", """## DIAGRAMS: WHERE WORDS MOVE BETWEEN VERSES
++
++Some connections between verses are hard to follow in a sentence: the shared words come in a different order, several change at once, or one word passes from hand to hand. There you can set the verses one above another in a small diagram. The printed guide shows each verse in Hebrew only, on a line of its own; the words the verses share have the same color, and the important differences are in red.
++
++Use one only where a reader would otherwise have to hold two verses in mind and compare them word by word. One shared word or phrase is clear in prose. In the essay, use one only if the argument turns on the comparison.
++
++The diagram does the showing, so the prose around it need not walk through what matches and what changed: say what the comparison reveals. But the prose must make sense by itself. Never mention the diagram ("as the diagram shows", "below"). And because the diagram has no English, the prose before it must have given the English of every verse in it, or of the part you compare.
++
++Put it straight after the paragraph that makes the point, in exactly this form:
++
++```diagram
++title: Who wears the crown, and who wears the shame
++verse: Ps 132:18 | the promise
++[x:אוֹיְבָיו] אַלְבִּישׁ [1:בֹּשֶׁת] וְ[2:עָלָיו] יָצִיץ [3:נִזְרוֹ]
++verse: Ps 89:40 | the outcome
++נֵאַרְתָּה בְּרִית עַבְדֶּךָ חִלַּלְתָּ [x:לָאָרֶץ] [3:נִזְרוֹ]
++verse: Ps 89:46 | the outcome
++הִקְצַרְתָּ יְמֵי עֲלוּמָיו הֶעֱטִיתָ [2:עָלָיו] [1:בּוּשָׁה] סֶלָה
++```
++
++- Under each `verse:` line, the verse in Hebrew, as the Bible has it, with the marks in it. No English. The printed Hebrew comes from the Bible text itself, so a slip in a letter or a vowel is corrected; leaving out or inventing a word is not.
++- Quote the whole verse, including the words that play no part, so that the reader sees the context. From a long verse you may quote one complete half or clause instead.
++- `[1:...]` to `[4:...]` mark what the verses share: the same word or the same root, never a synonym. One number for each shared word or phrase, the same number in every verse where it appears, and twice in a verse that has it twice. Mark only the part that is common. "Her fences" and "his fences" share only the fences: `[1:גְּדֵרֹתָ][x:יו]`.
++- `[x:...]` marks a difference worth noticing. Use few, and never on a word the verses share. Leave every other word unmarked.
++- Two to four verses, all from the Bible. The title says in plain words what to look for. After the `|`, two or three words say who or what the verse is about.
++
++## LENGTH AND SHAPE
++"""),),
++    "verse": (("## ACCURACY\n", """## DIAGRAMS IN THE NOTES
++
++A diagram (DIAGRAMS in the essay instructions, in the same form and under the same rules) belongs in the notes more often than in the essay: here you compare the psalm's line with its twin in another book, or follow one word through the psalm. Use one wherever two or more verses share several words and the order, the owner or a key word has changed. Use as many as the comparisons need, in one note or in the whole guide; there is no limit, and a note without such a comparison needs none. With a diagram there, keep the prose to what the comparison reveals.
++
++## ACCURACY
++"""),),
++}
++
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S388_ECHO_EDITS["essay"])
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S398_HEBREW_EDITS["essay"])
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S401_EDITS["essay"])
+@@ -767,6 +809,7 @@ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S404_ESSAY_EDITS)
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S405_EDITS["essay"])
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S409_ESSAY_EDITS)
+ ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S412_ECHO_EDITS["essay"])
++ESSAY_INSTRUCTIONS = _apply_edits(ESSAY_INSTRUCTIONS, S424_DIAGRAM_EDITS["essay"])
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S388_ECHO_EDITS["verse"])
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S394_VERSE_EDITS)
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S395_LITURGY_EDITS)
+@@ -777,6 +820,7 @@ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S402_VERSE_EDITS)
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S403_LANGUAGE_EDITS["verse"])
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S405_EDITS["verse"])
+ VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S412_ECHO_EDITS["verse"])
++VERSE_INSTRUCTIONS = _apply_edits(VERSE_INSTRUCTIONS, S424_DIAGRAM_EDITS["verse"])
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -978,7 +1022,7 @@ ESSAY_MAX_WORDS = 2000
+ def essay_shape_warnings(essay: str) -> List[str]:
+     """S404: the instructions' heading and length limits, logged, never retried (a re-run is
+     a full essay call). English words only; the Hebrew and Greek do not count."""
+-    body = essay.split(LIT_MARKER)[0]
++    body = verse_diagrams.for_reader(essay).split(LIT_MARKER)[0]
+     headings = [h for h in re.findall(r"(?m)^#{1,4}\s*(.+?)\s*$", body)
+                 if h.strip().upper() != "INTRODUCTION ESSAY"]
+     words = len(re.sub(r"[֐-׿Ͱ-Ͽἀ-῿]+", " ", body).split())
+@@ -1003,7 +1047,7 @@ _NON_ENGLISH = re.compile(r"[֐-׿Ͱ-Ͽἀ-῿]+")
+ 
+ def essay_measures(essay: str) -> Dict[str, float]:
+     """English words, and the share of sentences of LONG_SENTENCE_WORDS English words or more."""
+-    body = _NON_ENGLISH.sub(" ", essay.split(LIT_MARKER)[0])
++    body = _NON_ENGLISH.sub(" ", verse_diagrams.for_reader(essay).split(LIT_MARKER)[0])
+     body = re.sub(r"(?m)^#.*$", "", body)
+     sentences = [s for s in re.split(r"(?<=[.?!])[\"”’)*]*\s+", body)
+                  if len(re.findall(r"[A-Za-z']+", s)) >= 3]
+@@ -1035,7 +1079,7 @@ def essay_edit_request(essay: str) -> Optional[str]:
+     parts.append("Keep your argument, your voice, your best lines, and the Hebrew of every quotation you keep. "
+                  "Add nothing new. Return the whole essay in the same format: `### INTRODUCTION ESSAY`, then "
+                  "the essay.")
+-    return "\n\n".join(parts)
++    return "\n\n".join(parts) + verse_diagrams.keep_note(essay)
+ 
+ 
+ _ESSAY_TOP_HEADING = re.compile(r"(?m)^#{1,2}\s+(?!INTRODUCTION ESSAY\s*$)")
+diff --git a/src/agents/master_editor.py b/src/agents/master_editor.py
+index 8f82fcc..2fbe8da 100644
+--- a/src/agents/master_editor.py
++++ b/src/agents/master_editor.py
+@@ -29,6 +29,7 @@ else:
+ 
+ # Import the archived V2 class as base
+ from src.agents.archive.master_editor_v2 import MasterEditorV2
++from src.utils import verse_diagrams as vd
+ 
+ 
+ # =============================================================================
+@@ -1429,6 +1430,12 @@ class MasterEditor(MasterEditorV2):
+         self.logger.info(f"[forest] {label}: {len(notes.split()):,} words of notes")
+         return notes
+ 
++    def _diagrams_kept(self, label: str, draft: str, edited: str) -> None:
++        """Session 424: say so when an editing turn drops a diagram it was asked to return."""
++        a, b = vd.count_blocks(draft), vd.count_blocks(edited)
++        if b < a:
++            self.logger.warning(f"[forest] {label}: {a - b} of the draft's {a} diagram(s) did not come back")
++
+     def _call_forest_writer(self, model: str, prompt: str, psalm_number: int, debug_prefix: str) -> Dict[str, str]:
+         """Call 1 writes the essay; call 2, the next turn of the same conversation, writes
+         the liturgical section and the verse commentary. See forest_writer.py.
+@@ -1549,9 +1556,12 @@ class MasterEditor(MasterEditorV2):
+                 notes = self._helper_notes(
+                     "essay_helper", wh.essay_helper_prompt(psalm_number, helper_psalm, essay["text"], essay_instr),
+                     out_dir, stem)
+-                edit_request = wh.essay_edit_request(notes, essay["text"])   # S422: + Greek check
++                edit_request = (wh.essay_edit_request(notes, essay["text"])   # S422: + Greek check
++                                + vd.fix_note(essay["text"], psalm_number))   # S424: a diagram that would be dropped
+         else:
+             edit_request = fw.essay_edit_request(essay["text"])
++            if edit_request:                                   # S424: a diagram that would be dropped
++                edit_request += vd.fix_note(essay["text"], psalm_number)
+         if edit_request:
+             before = fw.essay_measures(essay["text"])
+             self.logger.info(f"[forest] essay edit: {before['words']:,} words, "
+@@ -1567,6 +1577,7 @@ class MasterEditor(MasterEditorV2):
+                 self.logger.error(f"[forest] essay edit broke the format ({fw.check_essay(edited['text'])}); "
+                                   "keeping the draft")
+             else:
++                self._diagrams_kept("essay edit", essay["text"], edited["text"])
+                 after = fw.essay_measures(edited["text"])
+                 (out_dir / f"{stem}_essay_draft_before_edit.md").write_text(essay["text"], encoding="utf-8")
+                 self.logger.info(f"[forest] essay edit: {after['words']:,} words, "
+@@ -1596,13 +1607,16 @@ class MasterEditor(MasterEditorV2):
+                                                         essay_instr + "\n\n" + verse_instr, len(verses)),
+                 out_dir, stem)
+             edit_turn = {"role": "user", "content": [{"type": "text",
+-                                                       "text": wh.verse_edit_request(notes, rest["text"])}]}
++                                                       "text": wh.verse_edit_request(notes, rest["text"])
++                                                       + vd.fix_note(rest["text"], psalm_number)
++                                                       + vd.offer_note(rest["text"], psalm_number)}]}
+             edited = call(base, messages + [as_assistant(rest), edit_turn], "verses_edit")
+             new_problems = [p for p in fw.check_structure(edited["text"], verses) if p not in problems]
+             if new_problems:
+                 self.logger.error(f"[forest] verse edit broke the structure ({new_problems}); keeping the draft")
+             else:
+                 (out_dir / f"{stem}_verses_draft_before_edit.md").write_text(rest["text"], encoding="utf-8")
++                self._diagrams_kept("verse edit", rest["text"], edited["text"])
+                 before, after = wh.fixed_lines(rest["text"]), wh.fixed_lines(edited["text"])
+                 changed = sum(a != b for a, b in zip(before, after)) + abs(len(before) - len(after))
+                 if changed:
+@@ -1619,6 +1633,14 @@ class MasterEditor(MasterEditorV2):
+                                     ensure_ascii=False), encoding="utf-8")
+ 
+         full = fw.assemble(essay["text"], rest["text"])
++        # Session 424: the writer's diagrams, checked against tanakh.db and saved beside the outputs; the
++        # guide's text keeps one placeholder line for each, which DocumentGenerator replaces with the table.
++        written = vd.count_blocks(full)
++        full, figures, diagram_log = vd.extract(full, psalm_number)
++        vd.save(figures, out_dir, psalm_number)
++        self.logger.info(f"[forest] diagrams: {written} written, {len(figures)} used")
++        for line in diagram_log:
++            self.logger.warning(f"[forest] diagram {line}")
+         Path(f"output/debug/{debug_prefix}_response_psalm_{psalm_number}.txt").write_text(full, encoding="utf-8")
+ 
+         # Thinking capture: the standard file (both parts, headed) plus one file per call,
+@@ -1639,6 +1661,7 @@ class MasterEditor(MasterEditorV2):
+                      "effort": base.get("thinking_level") or ("high" if glm else effort_for(model)),
+                      "helper": wh.HELPER_MODEL if glm else None, "verses_edit": verses_edit,
+                      "calls": self._forest_calls,
++                     "diagrams": {"written": written, "used": len(figures), "log": diagram_log},
+                      "total_cost_usd": round(sum(c["cost_usd"] for c in self._forest_calls), 4),
+                      "verses": len(verses), "essay_problems": essay_problems,
+                      "structure_problems": problems, "essay_edit": essay_edit and {
+diff --git a/src/agents/writer_helper.py b/src/agents/writer_helper.py
+index 413169a..f786e67 100644
+--- a/src/agents/writer_helper.py
++++ b/src/agents/writer_helper.py
+@@ -19,6 +19,7 @@ Pure functions only; the calls are made by MasterEditor._call_forest_writer.
+ import re
+ from typing import List
+ 
++from src.utils import verse_diagrams
+ from src.utils.superlatives import find_candidates, find_reception_claims
+ 
+ HELPER_MODEL = "gemini-4-carbon"
+@@ -44,8 +45,9 @@ def glm_essay_instructions(essay_instr: str) -> str:
+ 
+ 
+ def glm_verse_instructions(verse_instr: str) -> str:
+-    """S422: the production verse instructions, pointing the transcription line at the sound rule."""
+-    return _apply(verse_instr, ((_VERSE_SOUND_PROD, _VERSE_SOUND_GLM),))
++    """S422: the production verse instructions, pointing the transcription line at the sound rule.
++    S423: the echo targets count the verse notes alone, and only the echoes section's three kinds."""
++    return _apply(verse_instr, ((_VERSE_SOUND_PROD, _VERSE_SOUND_GLM),) + S423_VERSE_ECHO_EDITS)
+ 
+ 
+ # ---------------------------------------------------------------------------------------------- the essay
+@@ -272,8 +274,28 @@ def _apply(text: str, edits) -> str:
+ 
+ ESSAY_HELPER_PROMPT = _apply(ESSAY_HELPER_PROMPT_S421, S422_ESSAY_HELPER_EDITS)
+ ESSAY_EDIT_REQUEST = _apply(ESSAY_EDIT_REQUEST_S421, S422_ESSAY_EDIT_EDITS)
+-VERSE_HELPER_PROMPT = _apply(VERSE_HELPER_PROMPT_S421, S422_VERSE_HELPER_EDITS)
+-VERSE_EDIT_REQUEST = _apply(VERSE_EDIT_REQUEST_S421, S422_VERSE_EDIT_EDITS)
++# S423, the author ("yikes"): on Ps 90's rerun Carbon called the six far associations at the ends of the notes
++# "detachable decorations" (Borges, Hutton, Janet, Pacioli, Arizona clay, error-correcting codes) and GLM's edit
++# cut all six; in the first run its "bright tangent" cut Dostoevsky. The helper never knew they were wanted.
++S423_VERSE_HELPER_EDITS = (
++    ("And the liturgical section: does it tell you what the psalm's places in the prayer book reveal, or does it "
++     "only list them? Leave out small points of detail; a reader would pass over them anyway.",
++     "And the liturgical section: does it tell you what the psalm's places in the prayer book reveal, or does it "
++     "only list them? Leave out small points of detail; a reader would pass over them anyway.\n\n"
++     "The echoes. The notes bring in material from far outside the psalm on purpose: poems and prose from other "
++     "literatures, history, art, music, science, and far associations (a pattern the psalm makes, found in a "
++     "distant field such as bookkeeping or geology). They are part of what this guide is for, and the writer "
++     "will keep them. For each one, say whether it lit up the line for you. Where one felt detachable, say what "
++     "would tie it to the line: the step that shows what it reveals about the Hebrew, or a better place for it "
++     "in the note. Never suggest cutting one."),
++)
++S423_VERSE_EDIT_EDITS = (
++    ("- **Length and tone.**",
++     "- **Echoes.** Keep every echo, resonance and far association. Where the helper found one detachable, tie it "
++     "to its line: say what it shows about the Hebrew. Never cut one.\n- **Length and tone.**"),
++)
++VERSE_HELPER_PROMPT = _apply(_apply(VERSE_HELPER_PROMPT_S421, S422_VERSE_HELPER_EDITS), S423_VERSE_HELPER_EDITS)
++VERSE_EDIT_REQUEST = _apply(_apply(VERSE_EDIT_REQUEST_S421, S422_VERSE_EDIT_EDITS), S423_VERSE_EDIT_EDITS)
+ 
+ # What GLM is told about sound (S422) and about headings in the draft (S422), on top of the shared texts.
+ SOUND_RULE = ("- **Sound.** Point out a sound only if a listener who had not been told would hear it when the line "
+@@ -297,6 +319,20 @@ _VERSE_SOUND_PROD ="when you claim that two words share a sound, bold the letter
+ _VERSE_SOUND_GLM = ("when you claim that two words share a sound, bold the letters that carry it. Claim only a sound "
+                     "a listener would hear unprompted (the **Sound** rule in the essay instructions).")
+ 
++# S423, the author: "change the verse echo target to count the notes alone". On Pss 87 and 90 the GLM verse
++# notes quoted no poetry from outside the Jewish tradition. The target counted the whole guide, essay included,
++# and GLM also counted Bible verses, rabbinic texts, the Targum and the LXX as "literary echoes" (Ps 90's plan
++# reached the 9-26 target that way). Production's text stays as it is (Argon, Opus).
++S423_VERSE_ECHO_EDITS = (
++    ("## ECHOES AND RESONANCES ACROSS THE WHOLE GUIDE\n\nAcross the whole guide, counting what the essay already "
++     "used, include:",
++     "## ECHOES AND RESONANCES IN THE VERSE NOTES\n\nIn the verse notes alone, include the following. What the "
++     "essay used does not count toward these numbers. Count only the three kinds named in the research's echoes "
++     "section: literary echoes (poems, prose, liturgy, song), resonances beyond literature, and far associations. "
++     "A verse of the Bible, a rabbinic text, a commentator or an ancient translation is the notes' other material, "
++     "not an echo, however well it serves the line."),
++)
++
+ 
+ # --------------------------------------------------------------------------------------- the $0 lists
+ # S420: phrases a writer lifts from its brief and turns into sentences ("First, the shape, once.").
+@@ -409,7 +445,7 @@ def psalm_text(psalm_number: int, db=None) -> str:
+ 
+ # ------------------------------------------------------------------------------------- the four texts
+ def essay_helper_prompt(psalm_number: int, psalm: str, essay: str, essay_instr: str) -> str:
+-    body = essay_body(essay)
++    body = verse_diagrams.for_reader(essay_body(essay))
+     return ESSAY_HELPER_PROMPT.format(psalm=psalm_number, psalm_text=psalm, essay=body,
+                                       hits=_hits_and_tics(body), sounds=sound_list(body),
+                                       echoes=echo_list(body, essay_instr))
+@@ -421,7 +457,7 @@ def _hits_and_tics(text: str) -> str:
+ 
+ 
+ def essay_edit_request(notes: str, draft: str = "") -> str:
+-    return ESSAY_EDIT_REQUEST + notes.strip() + "\n" + _greek_note(draft)
++    return ESSAY_EDIT_REQUEST + notes.strip() + "\n" + _greek_note(draft) + verse_diagrams.keep_note(draft)
+ 
+ 
+ def missed_chances_cap(n_verses: int) -> int:
+@@ -432,8 +468,9 @@ def missed_chances_cap(n_verses: int) -> int:
+ 
+ def verse_helper_prompt(psalm_number: int, psalm: str, essay: str, rest: str, instructions: str,
+                         n_verses: int) -> str:
+-    rest = rest.strip()
+-    return VERSE_HELPER_PROMPT.format(psalm=psalm_number, psalm_text=psalm, essay=essay_body(essay), rest=rest,
++    rest = verse_diagrams.for_reader(rest.strip())
++    essay = verse_diagrams.for_reader(essay_body(essay))
++    return VERSE_HELPER_PROMPT.format(psalm=psalm_number, psalm_text=psalm, essay=essay, rest=rest,
+                                       hits=_hits_and_tics(rest), sounds=sound_list(rest),
+                                       echoes=echo_list(rest, instructions),
+                                       missed=_count_word_or_number(missed_chances_cap(n_verses)))
+@@ -445,7 +482,7 @@ def _count_word_or_number(n: int) -> str:
+ 
+ 
+ def verse_edit_request(notes: str, draft: str = "") -> str:
+-    return VERSE_EDIT_REQUEST + notes.strip() + "\n" + _greek_note(draft)
++    return VERSE_EDIT_REQUEST + notes.strip() + "\n" + _greek_note(draft) + verse_diagrams.keep_note(draft)
+ 
+ 
+ _VERSE_LINE = re.compile(r"(?m)^(> .*|[֐-׿][^A-Za-z\n]*)$")
+diff --git a/src/agents/writer_revision.py b/src/agents/writer_revision.py
+index df663a1..ba1add9 100644
+--- a/src/agents/writer_revision.py
++++ b/src/agents/writer_revision.py
+@@ -88,7 +88,7 @@ def number_paragraphs(text: str) -> Tuple[List[str], List[Para], List[bool]]:
+             if not s.startswith("## "):
+                 unit += 1
+             continue
+-        if not s or s.startswith((">", "---", "|")) or not _LATIN.search(s):
++        if not s or s.startswith((">", "---", "|", "[[Diagram")) or not _LATIN.search(s):
+             continue
+         paras.append(Para(line=i, pid=len(paras) + 1, unit=unit))
+     return lines, paras, shown
+@@ -195,6 +195,11 @@ def apply_changes(lines: List[str], paras: List[Para], blocks: Dict[int, Optiona
+                              "replacement (block quotes are not part of a paragraph)", "new": "\n".join(quoted)})
+             if not repl:
+                 continue
++        # Session 424: a diagram's placeholder line is not part of a paragraph either
++        if repl and any(r.lstrip().startswith("[[Diagram") for r in repl):
++            repl = [r for r in repl if not r.lstrip().startswith("[[Diagram")]
++            if not repl:
++                continue
+         bad = [r for r in (repl or []) if r.startswith("#") or _VERSE_HEADER.match(r) or r.startswith("---")]
+         if bad:
+             rejected.append({"pid": pid, "reason": f"replacement contains a heading or verse header: {bad[0][:80]}",
+diff --git a/tests/test_forest_writer.py b/tests/test_forest_writer.py
+index 20c4d08..690195a 100644
+--- a/tests/test_forest_writer.py
++++ b/tests/test_forest_writer.py
+@@ -53,6 +53,7 @@ def test_essay_instructions_for_ps76_are_the_approved_p1_text_byte_for_byte():
+     expected = fw._apply_edits(expected, fw.S405_EDITS["essay"])
+     expected = fw._apply_edits(expected, fw.S409_ESSAY_EDITS)
+     expected = fw._apply_edits(expected, fw.S412_ECHO_EDITS["essay"])
++    expected = fw._apply_edits(expected, fw.S424_DIAGRAM_EDITS["essay"])   # Session 424: diagrams
+     assert fw.essay_instructions(76, inputs) == expected
+ 
+ 
+@@ -75,6 +76,7 @@ def test_verse_instructions_are_the_s386_text_byte_for_byte():
+     expected = fw._apply_edits(expected, fw.S403_LANGUAGE_EDITS["verse"])
+     expected = fw._apply_edits(expected, fw.S405_EDITS["verse"])
+     expected = fw._apply_edits(expected, fw.S412_ECHO_EDITS["verse"])
++    expected = fw._apply_edits(expected, fw.S424_DIAGRAM_EDITS["verse"])   # Session 424: diagrams
+     for key, value in {"n_verses": 13, "far_target": 2, "lit_lo": 7, "lit_hi": 20}.items():
+         expected = expected.replace("{" + key + "}", str(value))
+     assert fw.verse_instructions(13) == expected

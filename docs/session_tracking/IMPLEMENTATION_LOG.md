@@ -9,6 +9,49 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 424 (2026-12-22): diagrams of the connections between verses, a separate last step (~$3.40)
+
+**Read the last part first.** The design of the first two parts (the writer places the diagrams) was built, tried and removed on 12-23.
+**The ask.** Connections between verses (shared words, new order, changed words) "when written out in narrative form are sometimes hard to follow"; example, the Ps 89 notes on vv. 40 and 41–42. Two prototype rounds in `archive/verse_diagrams_prototype/`. Round 1: trimmed verses, unexplained colors, red on shared words. Round 2, after the author's rules (whole verses; easy colors = shared; one other color = important differences): "I like this! and we can leave out the connecting lines ... I print in color so color is OK ... please build efficiently and accurately into the pipeline."
+
+**How it runs.**
+1. `forest_writer.S424_DIAGRAM_EDITS` teaches the format in the essay instructions (one worked example, Ps 132:18 / 89:40 / 89:46) and points to it from the verse instructions. (First version: at most one in a note, English under the Hebrew. Changed the same day, below.)
+2. Carbon's cold read sees the diagram as plain text (`for_reader`). The edit requests ask GLM to return each block unchanged and to cut prose that walks through the same words (`keep_note`), and list any diagram that would be dropped, with the reason and the verse's text (`fix_note`).
+3. `verse_diagrams.extract` (after `fw.assemble`) checks each block against `tanakh.db`: references, no missing or invented word, quoted whole or to a clause end (by the accents). The pointed Hebrew comes from the database. `settle_marks` removes a color with no partner in another verse and red on a shared word. Good ones go to `psalm_NNN_diagrams.json`; the text keeps `[[Diagram N ...]]`; bad ones are dropped and logged (`diagrams` in `writer_calls.json`).
+4. The writer revision and the copy editor cannot change the placeholder line. `DocumentGenerator._draw_diagrams` draws the tables last.
+
+**Trial** (`archive/psalm_90_S424_diagram_trial/`, $0.89: draft 55c, Carbon 14c, edit 21c). GLM wrote one diagram, Exod 34:7 against Ps 90:16, and the edit kept it. The check dropped it wrongly: GLM had added an "and" to the first word, and the section finder then started too early in a long verse. Fixed with a best-fit alignment (`_find_section`); an "and" the verse lacks also comes out of the English. GLM's thinking read "at most one in a note" as one for the whole guide, so the wording was changed.
+
+**Free check**: `archive/verse_diagrams_prototype/production_check.py OUT_DIR` runs the six Ps 89 samples through extract, DOCX and PDF (all six used).
+
+**Second round, the same day.** The author: "REMOVE the restriction on >1 diagram per note. I'm fine with as many as we need. also let's try removing the english translation in the diagram since the translation is shown above in the verse note", and a rerun of GLM's verse notes.
+- The limit is gone (notes and essay). A diagram is now one running Hebrew line a verse, reference beside it; a `= English` gloss written from habit is ignored. The version with English: `archive/verse_diagrams_prototype/verse_diagrams_with_english.py`.
+- Run 2 (57c): **no diagrams**; GLM's thinking never mentions them, though its v. 7 note compares Ps 78:33 word by word. Fix: `offers` / `offer_note` ($0) list, in the verse edit request, every cited verse that shares two or more words (by dictionary form) with a verse of the psalm, and every word the note follows through three verses. On the old Ps 89 guide it finds all of the author's own examples.
+- Edit rerun (19c): 2 written, 1 used. GLM's thinking dropped a Prov 8:25 diagram because it could not be sure of the Hebrew ("Let me not risk a wrong quote"); the Exod 34:7 block stopped inside a clause and was refused; the English of Ps 78:33 was cut. Fixes: the list carries each verse's Hebrew; a quotation is carried to its clause's end by code; the request says to keep the English of each compared verse just before the diagram.
+- Edit rerun (57c, the cache had expired or the prefix changed): **3 written, 3 used**, English kept for all. Then one more instruction line, not yet run: mark a shared word both times when a verse has it twice (Exod 34:7 "children").
+- 659 tests pass. The trial PDF: `Documents/Psalm study guide/Psalm 90 - verse diagrams trial.pdf` (finished essay + the new notes; no fact check, revision or copy edit). The trial's notes are a full rewrite (5 of ~200 sentences the same) and misquote Prov 8:25.
+- 2026-12-23: the author kept the checked Ps 90 guide and asked for two of the diagrams in it (v. 11: Jonah 3:9 / 90:11 / 90:13; v. 16: Exod 34:7 / 90:16), $0; no prose changed; the earlier files are in `archive/psalm_90_S424_before_diagrams/`. It is the first production guide with diagrams.
+
+**Third round, 2026-12-23: out of the writer.** The author: "is there any reason to believe that the new diagram instructions will cause the writer to behave differently in it's WRITING of essay or verse notes?" Yes: the same Ps 90 draft edited with the diagram list gave a v. 13 note that repeated the v. 11 note and lost two points, and the essay had never been tested with the instructions. The author agreed to make diagrams a separate last step.
+- **Removed** from `forest_writer`, `master_editor`, `writer_helper` (its S423 edits kept), `writer_revision`, `copy_editor`; backup `archive/verse_diagrams_prototype/diagrams_inside_the_writer.patch`. A test forbids diagrams in those files.
+- **Built**: `src/agents/diagram_placer.py` (STEP 5e, after 5c/5d, before the DOCX). GLM reads the finished essay and notes, prose paragraphs numbered, plus the `offers` list (the essay included now), and returns blocks with `after: P12`. Checks: the block (as before), and that each verse is cited in that note or in the essay (a chapter named without a verse is enough; a note's neighbor verses are allowed). Refused ones go back once with the reason. `place` inserts lines only and raises if taking them out does not give back the text. Saved with a hash of the text: a resumed run puts them back at $0. A failure or a missing key: the guide is printed without diagrams. Methods-page line "Verse Diagrams". Standalone `scripts/run_diagrams.py`.
+- **Paid tests in side folders** ($1.17): effort `high` $0.37 (Ps 90, 8 diagrams) and $0.42 (Ps 85, 13), up to 9 minutes, 53–58K tokens of thinking; effort `low` $0.18 (9) and $0.20 (15), up to 3.6 minutes, nearly all the same comparisons. `low` is the setting. `low` wrote "title | label" into titles: cut by code, wording fixed. Pages looked at.
+- The stored Ps 90 guide keeps its two diagrams (its `copy_edited.md` is back to the text before them; the DOCX comes out the same). 665 tests pass; the Ps 89 check still draws 6 of 6.
+
+**Watch on the next guide**: the number of diagrams (Ps 85 got 15 in 18 pages; a few follow one single word through three or four verses), and the `[diagrams]` log lines.
+
+---
+
+## Session 423 (2026-12-13): Ps 90 on the GLM + Carbon default; echoes in the verse notes ($13.02)
+
+Written in Session 424 from the run's record, `archive/psalm_90_S423_run/README.md`, which has the detail.
+- **Ps 90** ran on all defaults ($8.65 + deep-research cleanup $0.42). The first run stopped at the cleanup: the research and check files each held two Gemini outputs glued together, and the longer edit list hit the $0.20 cap. S422 changes held: no headings in the draft, "quiet" 4 → 0, unheard sound claims cut, Greek transliterated. 30 of 163 claims contradicted, all revised.
+- **Echo target**: no non-Hebrew poetry in the verse notes, as on Ps 87. The author: "change the verse echo target to count the notes alone and re-run the verses section". `writer_helper.S423_VERSE_ECHO_EDITS`, GLM path only. The rerun ($2.11) quoted Housman, Amichai, Dostoevsky and Shakespeare's Sonnet 60.
+- **Far associations**: Carbon called six of them "detachable decorations" and GLM's edit cut all six (the author: "yikes"). `S423_VERSE_HELPER_EDITS` and `S423_VERSE_EDIT_EDITS`: they are wanted; tie a loose one to its line; never cut one. Carbon and the edit were rerun on the same draft ($0.32) and every echo survived; the author had it put into the guide ($1.52).
+- Two new tests; the S422 pin test covers the new edits.
+
+---
+
 ## Session 422 (2026-12-07): GLM-5.4 + the Carbon cold reader becomes the default writer; the author's Ps 87 notes fixed in the GLM path; a second search for Hebrew poem originals; new Gemini deep-research skills (~$0.01)
 
 **The ask.** The author's notes on the S421 Ps 87 GLM guide: "the final product was good. let's switch over our production orchestration to the one we used for generating ps 87." Then: flag "quietly" (an LLM tic); is the lack of non-Hebrew poetry in the verse notes a coincidence; show Greek as Argon did (Greek, italic transliteration, English); discuss only real rhymes; the headings were "flat, inelegant, leaden", and the writer "obsesses" over their number (the author does not care if there are 2 or 5, only that they divide where the argument does); the thinking repeats itself; why is the Hebrew missing for poems the thinking mentions; and did our deep research find Gemini's list of works quoting כָּל־מַעְיָנַי בָּךְ (87:7). Second message: "let's fix the retrieval AND allow quotes from Hebrew poems even if we only have English"; edit the two Gemini skills (psalm-data-checker, psalm-research-v2) and save them as txt files to re-upload; "please don't extend the sefaria search. I generally don't want Kook-like sources/kabbalah."

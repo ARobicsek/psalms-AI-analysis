@@ -350,6 +350,7 @@ def run_enhanced_pipeline(
     reception: bool = True,          # Session 391: the Sefaria reception section in the bundle (S394: ON by default)
     targum: bool = True,             # Session 391: a **Targum:** line per verse in the writer's psalm text (S394: ON)
     special_instruction_file: str = None,  # Session 414: the author's instruction for this guide (forest writer)
+    diagrams: bool = True,           # Session 424: verse diagrams, placed in the finished text (STEP 5e)
 ):
     logger = get_logger("enhanced_pipeline_test")
     # Session 414: an explicit file only. run_si_pipeline.py auto-detects
@@ -1389,6 +1390,26 @@ def run_enhanced_pipeline(
     elif skip_beta_reader:
         logger.info("[STEP 5d] Skipping Beta Reader")
 
+    # =====================================================================
+    # STEP 5e: Verse diagrams (Session 424). GLM reads the finished text and says where a diagram
+    # goes; the text itself cannot change. Last on purpose: no stage that writes knows of diagrams.
+    # Never stops the run, not even on a quota error: everything the guide needs is already paid for.
+    # =====================================================================
+    if diagrams and not smoke_test and edited_intro_file.exists() and edited_verses_file.exists():
+        logger.info("[STEP 5e] Verse diagrams...")
+        _snap = cost_tracker.snapshot()
+        try:
+            from src.agents.diagram_placer import DiagramPlacer
+            placer = DiagramPlacer(cost_tracker=cost_tracker, logger=logger)
+            figs = placer.run(psalm_number, output_path)
+            if figs:
+                tracker.track_model_for_step("verse_diagrams", placer.model)
+            print(f"  Verse diagrams: {len(figs)}")
+        except Exception as e:
+            logger.warning(f"Verse diagrams failed; the guide is printed without them. To add them later: "
+                           f"python scripts/run_diagrams.py {psalm_number} --pdf  ({e})")
+        _record_stage("verse diagrams", _snap)
+
     # --- Save stats again after copy editor (so DOCX picks up copy_editor model) ---
     tracker.save_json(str(output_path))
 
@@ -1582,6 +1603,9 @@ if __name__ == "__main__":
                        help="Session 401: after the fact check, the writer (Opus 5.5, effort high, ~$0.5) "
                             "rewrites the paragraphs holding contradicted claims; the copy editor gets only what it "
                             "did not handle. --no-writer-revision = the copy editor makes every correction (pre-S401)")
+    parser.add_argument("--diagrams", action=argparse.BooleanOptionalAction, default=True,
+                       help="Session 424: after the copy edit, GLM-5.4 places diagrams of verses that share or "
+                            "change words (~$0.20; the text does not change; needs ZAI_API_KEY)")
     parser.add_argument("--liturgy", choices=["v2", "legacy"], default="v2",
                         help="Session 395: v2 (default) = the liturgy section from a complete per-verse "
                              "catalogue and one Opus 5.5 call; legacy = the phrase-by-phrase GPT-5.1 librarian")
@@ -1685,4 +1709,5 @@ if __name__ == "__main__":
         reception=args.reception,
         targum=args.targum,
         special_instruction_file=args.special_instruction,
+        diagrams=args.diagrams,
     )
