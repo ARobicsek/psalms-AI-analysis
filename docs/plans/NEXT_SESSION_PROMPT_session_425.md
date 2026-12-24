@@ -4,14 +4,11 @@ Session 424 (record: `IMPLEMENTATION_LOG.md` Session 424) added **diagrams of th
 separate last step, pipeline STEP 5e. Session 423 (Ps 90, the first run of the S422 writer changes) is logged there too.
 There is no 424 prompt: S423 ended without a handoff.
 
-## 1. The author's read of the diagram samples (open)
+## 1. The diagram samples: approved
 
-`Documents/Psalm study guide/Psalm 85 - verse diagrams sample.pdf` (15 diagrams in 18 pages) and `Psalm 90 - verse
-diagrams sample.pdf` (9). Questions put to the author, not yet answered:
-- Are there too many? A few only follow one word through several verses ("salvation" in Ps 85). If the author does not
-  want those, the lever is WHAT A DIAGRAM IS FOR in `diagram_placer.PROMPT` ("one word passes from hand to hand").
-- Hebrew only is still on trial ("let's try"). The version with English is
-  `archive/verse_diagrams_prototype/verse_diagrams_with_english.py`.
+The author, 2026-12-23, on the Ps 85 (15 diagrams in 18 pages) and Ps 90 (9) samples: "I like the samples!" Keep the
+settings as they are: the number of diagrams, Hebrew only, GLM at effort `low`. The samples are in `Documents/Psalm study
+guide/` (`Psalm 85 - verse diagrams sample.pdf`, `Psalm 90 - verse diagrams sample.pdf`).
 
 The stored Ps 90 guide has the two diagrams the author asked for, not the sample's nine. No other finished guide has
 any. `python scripts/run_diagrams.py N --pdf` adds them to one (~$0.20); run it only for guides the author names.

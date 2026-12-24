@@ -9,6 +9,19 @@ This file contains detailed session history for sessions 300 and later.
 
 ---
 
+## Session 425 (2026-12-23 to 12-24): Ps 91, the first full run with the verse diagrams; four errors fixed by hand ($7.99)
+
+Detail: `archive/psalm_91_S425_run/README.md`. No code changed.
+- **The ask**: "please run ps 91 through our pipeline and supervise." While the author was away: an email at the end with the PDF.
+- **Deep research**: the first Gemini report had no web search and was replaced; the second held two drafts glued together. With the author's OK they were merged into one report (every line checked against the paste). The cleanup then cost $0.086, 10/10 edits.
+- **Run**: all defaults, 82 minutes, exit 0, $7.99. Fact check 185 claims, 12 contradicted (6.5 per 100; Ps 87 20.5, Ps 90 14.9–18.4), all fixed. Copy editor 11/11.
+- **STEP 5e, first time inside a full run**: 8 usable, 2 sent back, 10 in the guide; no diagram text in any draft. **S423 echo edits**: non-Hebrew poetry in the notes, four far associations kept. **`_find_originals`** fired in a full run for the first time and found its one original.
+- **Reading the guide found four errors no check caught**: the essay contradicted the liturgy section (which rites say the whole psalm at bedtime); the v. 4 note contradicted the v. 8 note ("the poem's one word that appears nowhere else"); "four centuries" for more than seven; Dante "living under that rule". The last two had been marked unverifiable and left. The author: "go ahead, and save over the current copies". Fixed in the three markdown files, the diagram hash updated, DOCX and PDF rebuilt at $0; a paragraph comparison shows only those edits.
+- **Offered in the handoff, not built**: a check of the guide against itself; unverifiable claims to the writer's revision.
+- 665 tests passed before the run.
+
+---
+
 ## Session 424 (2026-12-22): diagrams of the connections between verses, a separate last step (~$3.40)
 
 **Read the last part first.** The design of the first two parts (the writer places the diagrams) was built, tried and removed on 12-23.
